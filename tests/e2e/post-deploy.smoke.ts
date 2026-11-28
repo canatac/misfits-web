@@ -32,20 +32,54 @@ const calls = new Map<string, number>();
 /** The API calls answered 4xx since the last check: no problem alone, but
  * named when the element of a page does not come (misfits-web#1325). */
 const refused = new Set<string>();
+/** The session across the checks, in order (misfits-web#1325: on /compose,
+ * POST /api/auth/refresh answered 401 and the page went to /login): each
+ * answer of /api/auth/*, and each other API call answered 401, with the
+ * check it came in, its status, the code of the error of the API when it is
+ * one (AUTH_REQUIRED: no refresh token; AUTH_INVALID: a token unknown), never
+ * a body, and whether another refresh was in flight. */
+const session: string[] = [];
+const SESSION_SHOWN = 12;
+const ERROR_CODE = /^[A-Z][A-Z_]{2,39}$/;
+let check = "start";
+let refreshing = 0;
 
 /** The API calls answered 5xx, the uncaught errors and the API calls made
  * since the last check. */
 function watch(target: Page): void {
   target.on("pageerror", (error) => problems.push(`uncaught error: ${error.name}: ${error.message.slice(0, 200)}`));
+  const alongside = new WeakMap<object, number>();
   target.on("request", (request) => {
     const url = new URL(request.url());
+    if (url.pathname === "/api/auth/refresh") {
+      alongside.set(request, refreshing);
+      refreshing += 1;
+    }
     if (url.pathname.startsWith("/api/")) {
       const call = `${request.method()} ${url.pathname}`;
       calls.set(call, (calls.get(call) ?? 0) + 1);
     }
   });
-  target.on("response", (response) => {
+  const settled = (request: object) => {
+    if (alongside.has(request)) refreshing = Math.max(0, refreshing - 1);
+  };
+  target.on("requestfinished", settled);
+  target.on("requestfailed", settled);
+  target.on("response", async (response) => {
     const url = new URL(response.url());
+    const status = response.status();
+    if (url.pathname.startsWith("/api/auth/") || (url.pathname.startsWith("/api/") && status === 401)) {
+      const at = check;
+      const others = alongside.get(response.request()) ?? 0;
+      let code = "";
+      if (status >= 400) {
+        const body = await response.json().catch(() => null);
+        const found = body && typeof body === "object" ? (body as { code?: unknown }).code : undefined;
+        code = typeof found === "string" && ERROR_CODE.test(found) ? ` ${found}` : "";
+      }
+      session.push(`[${at}] ${response.request().method()} ${url.pathname.replace(/^\/api\//, "")} ${status}${code}`
+        + (others ? ` (${others} other refresh in flight)` : ""));
+    }
     if (url.pathname.startsWith("/api/") && response.status() >= 500) {
       problems.push(`${response.request().method()} ${url.pathname} answered ${response.status()}`);
     } else if (url.pathname.startsWith("/api/") && response.status() >= 400) {
@@ -81,7 +115,9 @@ async function visible(testId: string, timeout?: number): Promise<void> {
     const met = [...problems.splice(0), ...refused];
     refused.clear();
     const where = `${testId} not visible, the page on ${new URL(page.url()).pathname}`;
-    throw new Error(`${where}${met.length ? `; ${met.join("; ")}` : "; no API call refused, no uncaught error"}\n`
+    const journal = `session: ${session.slice(-SESSION_SHOWN).join(", ") || "no call of /api/auth"}`;
+    console.log(`post-deploy session (#1325): ${session.join(", ")}`);
+    throw new Error(`${where}; ${journal}${met.length ? `; ${met.join("; ")}` : "; no API call refused, no uncaught error"}\n`
       + (error instanceof Error ? error.message : String(error)));
   }
 }
@@ -90,6 +126,10 @@ test.beforeAll(async ({ browser }) => {
   test.skip(!LOGIN || !PASSWORD, "QA_TEST_LOGIN and QA_TEST_PASSWORD are not set");
   page = await browser.newPage();
   watch(page);
+});
+
+test.beforeEach(async ({}, testInfo) => {
+  check = testInfo.title;
 });
 
 test.afterAll(async () => {
