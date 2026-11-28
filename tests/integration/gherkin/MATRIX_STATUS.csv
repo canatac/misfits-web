@@ -1,2 +1,2 @@
-feature,scenario,status
-issue-1293-post-deploy-check-compose,@AC1,pending
+issue,scenario,status
+issue-1325-post-deploy-check-compose,@AC1,pending
