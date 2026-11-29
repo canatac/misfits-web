@@ -20,7 +20,6 @@ import {
   audit,
   clearSession,
   consumePendingOAuthProvider,
-  hasSessionCookie,
   loadSession,
   recordSessionId,
 } from "@/lib/session";
@@ -247,10 +246,14 @@ async function hydrateOnce(
     return;
   }
 
-  if (!oauthProvider && !hasSessionCookie()) {
-    return;
-  }
-
+  // No session in memory: restore it from the session cookie, whether this
+  // script can read the cookie or not (misfits-web#1360). The sign-in with
+  // GitHub sets `mfa_session` httpOnly (api/auth/callback): document.cookie
+  // never shows it, so a check of hasSessionCookie() skipped the restore at
+  // every page load after the first one; the middleware, which reads the
+  // cookie, still showed /mail, without a session: "Mail session missing",
+  // no request for the emails, "Connexion au compte impossible" in every
+  // folder. Without any cookie, the backend answers 401 and nothing changes.
   try {
     const restored = await apiRestoreSession();
     applySession(set, restored, true);
@@ -259,6 +262,8 @@ async function hydrateOnce(
       return { fromOAuth: true, provider: oauthProvider };
     }
   } catch {
+    // A sign-in done while the restore was in flight is kept.
+    if (loadSession()) return;
     clearSession();
     set({
       session: null,
