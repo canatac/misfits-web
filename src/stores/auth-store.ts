@@ -37,6 +37,17 @@ import type { AuthStore } from "./auth-store/types";
 
 export type { AuthStore } from "./auth-store/types";
 
+/**
+ * One hydration at a time (misfits-web#1325): the session lives in memory
+ * only, so every page load restores it with a refresh of the session cookie.
+ * A second hydrate() while the first waits for its refresh sent the same
+ * refresh token again; the backend rotates it at the first use, answered
+ * 401 AUTH_INVALID to the second, and its catch cleared the session the
+ * first had just restored: the user was sent to /login. Concurrent callers
+ * now share the first one.
+ */
+let hydrating: ReturnType<AuthStore["hydrate"]> | null = null;
+
 const limiter: RateLimiter = {
   attempts: 0,
   windowStart: Date.now(),
@@ -208,47 +219,57 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   clearError: () => set({ error: null }),
 
-  hydrate: async () => {
-    const oauthProvider = consumePendingOAuthProvider();
-    const session = loadSession();
-    if (session) {
-      recordSessionId(session.id);
-      set({
-        session,
-        user: session.user,
-        isAuthenticated: true,
-      });
-      if (oauthProvider) {
-        audit("login", "OAuth sign-in completed.");
-        return { fromOAuth: true, provider: oauthProvider };
-      }
-      return;
-    }
-
-    if (!oauthProvider && !hasSessionCookie()) {
-      return;
-    }
-
-    try {
-      const restored = await apiRestoreSession();
-      applySession(set, restored, true);
-      if (oauthProvider) {
-        audit("login", "OAuth sign-in completed.");
-        return { fromOAuth: true, provider: oauthProvider };
-      }
-    } catch {
-      clearSession();
-      set({
-        session: null,
-        user: null,
-        isAuthenticated: false,
-        error: null,
-        pendingTwoFactorChallengeId: null,
-        isLoading: false,
-      });
-    }
+  hydrate: () => {
+    if (hydrating) return hydrating;
+    hydrating = hydrateOnce(set).finally(() => {
+      hydrating = null;
+    });
+    return hydrating;
   },
 }));
+
+async function hydrateOnce(
+  set: (partial: Partial<AuthStore>) => void
+): ReturnType<AuthStore["hydrate"]> {
+  const oauthProvider = consumePendingOAuthProvider();
+  const session = loadSession();
+  if (session) {
+    recordSessionId(session.id);
+    set({
+      session,
+      user: session.user,
+      isAuthenticated: true,
+    });
+    if (oauthProvider) {
+      audit("login", "OAuth sign-in completed.");
+      return { fromOAuth: true, provider: oauthProvider };
+    }
+    return;
+  }
+
+  if (!oauthProvider && !hasSessionCookie()) {
+    return;
+  }
+
+  try {
+    const restored = await apiRestoreSession();
+    applySession(set, restored, true);
+    if (oauthProvider) {
+      audit("login", "OAuth sign-in completed.");
+      return { fromOAuth: true, provider: oauthProvider };
+    }
+  } catch {
+    clearSession();
+    set({
+      session: null,
+      user: null,
+      isAuthenticated: false,
+      error: null,
+      pendingTwoFactorChallengeId: null,
+      isLoading: false,
+    });
+  }
+}
 
 export const selectUser = (s: AuthStore): User | null => s.user;
 export const selectIsAuthenticated = (s: AuthStore): boolean =>
