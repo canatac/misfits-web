@@ -146,8 +146,21 @@ test("login", async () => {
 });
 
 test("mail", async () => {
+  // misfits-web#1360: /mail showed, without any session, "Connexion au compte
+  // impossible" in every folder and sent no request for the emails; the
+  // selector of the account alone did not see it.
+  const inbox = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return url.pathname === "/api/emails" && url.searchParams.get("folder") === "inbox";
+  }, { timeout: 30_000 }).catch(() => null);
   await page.goto("/mail");
   await visible("account-selector-trigger");
+  const answered = await inbox;
+  const journal = `session: ${session.slice(-SESSION_SHOWN).join(", ") || "no call of /api/auth"}`;
+  expect(answered, `no request for the emails of the inbox in 30 s (#1360); ${journal}`).not.toBeNull();
+  expect(answered!.status(), `GET /api/emails?folder=inbox answered ${answered!.status()} (#1360)`).toBeLessThan(400);
+  await expect(page.getByTestId("email-list-empty-connection-failed"),
+    "the inbox shows \"Connexion au compte impossible\" (#1360)").toHaveCount(0);
   await noProblem();
 });
 

@@ -116,22 +116,33 @@ export function initiateGithubLogin(redirectPath?: string): void {
     : start;
 }
 
+/**
+ * One refresh of the session cookie at a time (misfits-web#1325): the
+ * backend rotates the refresh token at its first use, so a second refresh
+ * sent while the first is in flight carries a token already used and is
+ * answered 401 AUTH_INVALID. Concurrent callers share the first request.
+ */
+let restoring: Promise<Session> | null = null;
+
+function restoreOnce(): Promise<Session> {
+  if (restoring) return restoring;
+  restoring = apiClient
+    .post<RefreshSessionResponse>("/auth/refresh", undefined, {
+      skipAuth: true,
+    })
+    .then((res) => requireSession(res.session as unknown))
+    .finally(() => {
+      restoring = null;
+    });
+  return restoring;
+}
+
 /** Used by the store's `refreshSession` action when a manual refresh is needed. */
 export async function apiRefresh(refreshToken: string): Promise<Session> {
   void refreshToken;
-  const res = await apiClient.post<RefreshSessionResponse>(
-    "/auth/refresh",
-    undefined,
-    { skipAuth: true }
-  );
-  return requireSession(res.session as unknown);
+  return restoreOnce();
 }
 
 export async function apiRestoreSession(): Promise<Session> {
-  const res = await apiClient.post<RefreshSessionResponse>(
-    "/auth/refresh",
-    undefined,
-    { skipAuth: true }
-  );
-  return requireSession(res.session as unknown);
+  return restoreOnce();
 }
