@@ -64,14 +64,20 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   // Behind Caddy the request reaches Next.js in http: the scheme the browser
   // used is in X-Forwarded-Proto.
   const isSecure =
-    req.headers.get("x-forwarded-proto") === "https" || req.nextUrl.protocol === "https:";
+    req.headers.get("x-forwarded-proto") === "https" ||
+    req.nextUrl.protocol === "https:";
   const redirectPath = resolveRedirectPath(req);
 
   // ── Case 0: Backend / OAuth provider returned an error ──
   if (!sessionParam && errorParam) {
-    // Propagate recognisable error codes; fall back to oauth_failed.
+    // Propagate recognisable error codes; fall back to oauth_failed. A GitHub
+    // account linked to no mailbox (#1366, reimagined-guide#909) says so.
     const code =
-      errorParam === "access_denied" ? "oauth_cancelled" : "oauth_failed";
+      errorParam === "access_denied"
+        ? "oauth_cancelled"
+        : errorParam === "github_not_linked"
+          ? "github_not_linked"
+          : "oauth_failed";
     return redirectTo(`/login?error=${code}`);
   }
 

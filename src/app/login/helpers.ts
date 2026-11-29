@@ -22,6 +22,9 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   oauth_failed: "Social login failed. Please try again.",
   oauth_cancelled:
     "Login was cancelled. You can try again or use your email and password.",
+  // #1366: the sign-in with GitHub opens only a mailbox linked to it.
+  github_not_linked:
+    "Ce compte GitHub n'est lié à aucune boîte : connectez-vous avec l'adresse et le mot de passe de votre boîte, puis liez GitHub dans les paramètres de sécurité.",
 };
 
 export function getOAuthErrorMessage(code: string | null): string | null {
