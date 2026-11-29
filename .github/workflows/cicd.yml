@@ -190,6 +190,16 @@ jobs:
             NEXT_PUBLIC_MISFITS_WEB_BUILD_VERSION="$NEXT_PUBLIC_MISFITS_WEB_BUILD_VERSION" \
             NEXT_PUBLIC_REIMAGINED_GUIDE_BUILD_VERSION="$NEXT_PUBLIC_REIMAGINED_GUIDE_BUILD_VERSION" \
             docker compose -f docker-compose.web.yml up -d web
+            # misfits-web#1360: the container on mailnet, the network of
+            # email-api, where Docker resolves its name. The compose file of
+            # the VM left it on its default network: the rewrites of /api/*
+            # to http://email-api:8000 failed (getaddrinfo EAI_AGAIN) and
+            # Next.js answered 500 (the inbox, the external accounts).
+            docker network connect mailnet misfits-web 2>/dev/null || true
+            if ! docker exec misfits-web node -e "require('dns').lookup('email-api',e=>process.exit(e?1:0))"; then
+              echo "::error::misfits-web cannot resolve email-api (#1360)"
+              exit 1
+            fi
             docker image prune -f || true
             echo "Deploy complete: misfits-web updated on ${{ secrets.VM_HOST }}"
 
