@@ -8,7 +8,23 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEmailStore } from "@/stores/email-store";
+import { useAuthStore } from "@/stores/auth-store";
 import type { Folder } from "@/types/email";
+
+/**
+ * The emails of CURRENT_FOLDER fetched at once, and again once the session is
+ * there (misfits-web#1360): after a page load the session is restored by a
+ * refresh that answers after the first render; the fetch of the first render
+ * stopped on "Mail session missing", and the list waited for the polling,
+ * 15 s later, to send its first request.
+ */
+export function useEmailListFetch(currentFolder: Folder) {
+  const fetchEmails = useEmailStore((s) => s.fetchEmails);
+  const sessionId = useAuthStore((s) => s.session?.id ?? null);
+  useEffect(() => {
+    void fetchEmails(currentFolder);
+  }, [fetchEmails, currentFolder, sessionId]);
+}
 
 export function useEmailListAutoRefresh(currentFolder: Folder) {
   const fetchEmails = useEmailStore((s) => s.fetchEmails);
@@ -38,7 +54,7 @@ export function useEmailListAutoRefresh(currentFolder: Folder) {
 export function useNewEmailTracker(
   emails: Array<{ id: string }>,
   loading: boolean,
-  currentFolder: Folder,
+  currentFolder: Folder
 ) {
   const fetchEmails = useEmailStore((s) => s.fetchEmails);
   const baselineTopEmailIdRef = useRef<string | null>(null);

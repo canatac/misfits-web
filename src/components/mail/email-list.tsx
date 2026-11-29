@@ -5,9 +5,10 @@
  * email rows, loading skeleton, and empty state.
  * Keyboard navigation: j/k to move, e to archive, # to delete, Enter to open.
  */
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useCallback } from "react";
 import {
   useEmailListAutoRefresh,
+  useEmailListFetch,
   useNewEmailTracker,
   useMailWindowHotkeys,
 } from "@/components/mail/parts/email-list/use-email-list-hotkeys";
@@ -41,7 +42,6 @@ export function EmailList({ className }: EmailListProps) {
   const searchQuery = useEmailStore((s) => s.searchQuery);
   const selectedEmailId = useEmailStore((s) => s.selectedEmailId);
   const selectedEmailIds = useEmailStore((s) => s.selectedEmailIds);
-  const fetchEmails = useEmailStore((s) => s.fetchEmails);
   const selectEmail = useEmailStore((s) => s.selectEmail);
   const toggleStar = useEmailStore((s) => s.toggleStar);
   const archive = useEmailStore((s) => s.archive);
@@ -69,10 +69,7 @@ export function EmailList({ className }: EmailListProps) {
 
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchEmails(currentFolder);
-  }, [fetchEmails, currentFolder]);
-
+  useEmailListFetch(currentFolder);
   useEmailListAutoRefresh(currentFolder);
   const { newEmailsCount, acknowledgeNewEmails, handleManualRefresh } =
     useNewEmailTracker(emails, loading, currentFolder);
@@ -194,7 +191,11 @@ export function EmailList({ className }: EmailListProps) {
             state={loading ? "syncing" : error ? "error" : "empty"}
           />
         ) : threadingEnabled && threads.length > 0 ? (
-          <div role="listbox" aria-label="Thread list" data-testid="thread-list">
+          <div
+            role="listbox"
+            aria-label="Thread list"
+            data-testid="thread-list"
+          >
             {threads.map((thread) => (
               <ThreadListItem
                 key={thread.id}
