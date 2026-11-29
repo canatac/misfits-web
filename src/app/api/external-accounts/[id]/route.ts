@@ -2,7 +2,8 @@
  * Proxy for DELETE /api/external-accounts/{id} — remove account server-side.
  */
 import { NextResponse } from "next/server";
-import { buildForwardHeaders, resolveBackendBaseUrl } from "@/lib/proxy-auth";
+import { fetchBackend } from "@/lib/backend-fetch";
+import { buildForwardHeaders } from "@/lib/proxy-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,12 +13,11 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const upstream = await fetch(
-    `${resolveBackendBaseUrl()}/api/external-accounts/${encodeURIComponent(id)}`,
+  const upstream = await fetchBackend(
+    `/api/external-accounts/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
       headers: buildForwardHeaders(request),
-      cache: "no-store",
     }
   );
   const text = await upstream.text();
