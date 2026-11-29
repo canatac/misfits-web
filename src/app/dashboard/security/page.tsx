@@ -2,6 +2,7 @@
 
 import { useAuthStore } from "@/stores/auth-store";
 import { ProfileSection } from "./_components/profile-section";
+import { GithubLinkSection } from "@/app/settings/security/_components/github-link-section";
 import { AccessKeysSection } from "./_components/access-keys-section";
 import { MailboxSection } from "./_components/mailbox-section";
 import { LlmSection } from "./_components/llm-section";
@@ -36,6 +37,9 @@ export default function DashboardSecurityPage() {
       </div>
 
       <ProfileSection />
+      {/* #1366: the page the header opens; /settings/security is linked from
+          nowhere, the operator did not find the link of GitHub there. */}
+      <GithubLinkSection />
       <AccessKeysSection />
       <MailboxSection
         mailboxSecrets={state.mailboxSecrets}
