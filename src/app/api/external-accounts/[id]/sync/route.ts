@@ -2,7 +2,8 @@
  * Proxy for POST /api/external-accounts/{id}/sync — start an IMAP sync run.
  */
 import { NextResponse } from "next/server";
-import { buildForwardHeaders, resolveBackendBaseUrl } from "@/lib/proxy-auth";
+import { fetchBackend } from "@/lib/backend-fetch";
+import { buildForwardHeaders } from "@/lib/proxy-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,16 +14,14 @@ export async function POST(
 ) {
   const { id } = await params;
   const body = await request.text();
-  const upstream = await fetch(
-    `${resolveBackendBaseUrl()}/api/external-accounts/${encodeURIComponent(id)}/sync`,
+  const upstream = await fetchBackend(
+    `/api/external-accounts/${encodeURIComponent(id)}/sync`,
     {
       method: "POST",
-      headers: {
-        ...buildForwardHeaders(request),
+      headers: buildForwardHeaders(request, {
         "Content-Type": "application/json",
-      },
+      }),
       body,
-      cache: "no-store",
     }
   );
   const text = await upstream.text();

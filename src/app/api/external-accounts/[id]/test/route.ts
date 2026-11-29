@@ -2,7 +2,8 @@
  * Proxy for POST /api/external-accounts/{id}/test — IMAP connectivity check.
  */
 import { NextResponse } from "next/server";
-import { buildForwardHeaders, resolveBackendBaseUrl } from "@/lib/proxy-auth";
+import { fetchBackend } from "@/lib/backend-fetch";
+import { buildForwardHeaders } from "@/lib/proxy-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,12 +13,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const upstream = await fetch(
-    `${resolveBackendBaseUrl()}/api/external-accounts/${encodeURIComponent(id)}/test`,
+  const upstream = await fetchBackend(
+    `/api/external-accounts/${encodeURIComponent(id)}/test`,
     {
       method: "POST",
       headers: buildForwardHeaders(request),
-      cache: "no-store",
     }
   );
   const text = await upstream.text();
