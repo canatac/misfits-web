@@ -8,8 +8,9 @@ services:
     container_name: misfits-web
     ports:
       - "3001:3000"
-    extra_hosts:
-      - "email-api:host-gateway"
+    # No extra_hosts "email-api:host-gateway" (misfits-web#1360): email-api
+    # publishes its port on 127.0.0.1 of the host only, so the gateway of the
+    # host never answers on it; on mailnet, Docker resolves email-api itself.
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
