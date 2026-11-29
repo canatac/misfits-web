@@ -52,4 +52,10 @@ describe("GET /api/auth/callback behind Caddy", () => {
     }
     expect((await GET(callback("error=access_denied"))).headers.get("location")).toBe("/login?error=oauth_cancelled");
   });
+
+  it("says a GitHub account is linked to no mailbox (#1366)", async () => {
+    const res = await GET(callback("error=github_not_linked&provider=github"));
+    expect(res.headers.get("location")).toBe("/login?error=github_not_linked");
+    expect(res.cookies.get("mfa_session")).toBeUndefined();
+  });
 });
