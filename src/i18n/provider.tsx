@@ -54,11 +54,12 @@ function detectLocale(): Locale {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
-
-  useEffect(() => {
-    setLocaleState(detectLocale());
-  }, []);
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    if (typeof window === "undefined") return DEFAULT_LOCALE;
+    const detected = detectLocale();
+    document.documentElement.lang = detected;
+    return detected;
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
