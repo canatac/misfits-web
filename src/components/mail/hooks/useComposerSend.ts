@@ -1,5 +1,6 @@
 "use client";
 
+import { canSendDraft } from "./can-send";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -43,7 +44,7 @@ interface UseComposerSendOpts {
 
 export function useComposerSend({ variant, onClose }: UseComposerSendOpts) {
   const router = useRouter();
-  const { to, cc, bcc, subject, body, attachments, signature, sendError, reset, saveDraft } =
+  const { to, cc, bcc, body, attachments, signature, sendError, reset, saveDraft } =
     useComposerStore();
 
   const sendMutation = useSendEmail();
@@ -81,11 +82,12 @@ export function useComposerSend({ variant, onClose }: UseComposerSendOpts) {
     [to, cc, bcc]
   );
 
-  const canSend =
-    to.length > 0 &&
-    invalidRecipients.length === 0 &&
-    !isSending &&
-    subject.trim() !== "";
+  // The subject may be empty (#1373): never a reason to disable Envoyer.
+  const canSend = canSendDraft({
+    recipients: to.length,
+    invalidRecipients: invalidRecipients.length,
+    isSending,
+  });
 
   const finalBody = useMemo(() => {
     if (!signature) return body;
