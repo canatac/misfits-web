@@ -40,6 +40,11 @@ function normalizeBuildInfo(raw: string, fallbackRepoLabel: string): BuildInfo {
 
 interface WorkspaceBuildFooterProps {
   className?: string;
+  /**
+   * Also under 1024 px. By default the footer is desktop only: on mobile the
+   * builds are read in the admin Changelog tab (#1385).
+   */
+  showOnMobile?: boolean;
 }
 
 /** The build labels of the environment. On the server they are read when it
@@ -66,7 +71,10 @@ const UNKNOWN_BUILDS = {
   backend: normalizeBuildInfo("unknown", "reimagined-guide"),
 };
 
-export function WorkspaceBuildFooter({ className }: WorkspaceBuildFooterProps = {}) {
+export function WorkspaceBuildFooter({
+  className,
+  showOnMobile = false,
+}: WorkspaceBuildFooterProps = {}) {
   // The same first render on the server and in the browser (#1254).
   const [staticBuilds, setStaticBuilds] = useState(UNKNOWN_BUILDS);
   useEffect(() => {
@@ -192,9 +200,11 @@ export function WorkspaceBuildFooter({ className }: WorkspaceBuildFooterProps = 
 
   return (
     <footer
+      data-testid="workspace-build-footer"
       className={cn(
         "border-t border-[#242427] pt-3 text-[11px] text-[#8A8A92]",
-        className || "mt-6"
+        className || "mt-6",
+        !showOnMobile && "hidden lg:block"
       )}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
