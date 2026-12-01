@@ -3,6 +3,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { AdminChangelogResponse } from "@/types/admin-ops";
 import { Badge, priorityTone, asDate } from "../shared";
+import { WorkspaceBuildFooter } from "@/components/navigation/workspace-build-footer";
 
 interface ChangelogTabProps {
   adminChangelog: UseQueryResult<AdminChangelogResponse, Error>;
@@ -23,6 +24,12 @@ export function ChangelogTab({ adminChangelog }: ChangelogTabProps) {
         <Badge tone={adminChangelog.isFetching ? "warn" : "ok"}>
           {adminChangelog.isFetching ? "rafraîchissement" : "à jour"}
         </Badge>
+      </div>
+
+      {/* The deployed builds (#1385): the footer shows them on desktop only. */}
+      <div className="mb-4 rounded-xl border border-[#232327] bg-[#151518] p-3">
+        <h3 className="text-xs font-semibold text-[#E4E4E7]">Versions déployées</h3>
+        <WorkspaceBuildFooter showOnMobile className="mt-2 border-t-0 pt-0" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
