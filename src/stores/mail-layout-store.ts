@@ -9,6 +9,9 @@ interface MailLayoutState {
   desktopChatOpen: boolean;
   desktopHeaderOpen: boolean;
   desktopConsoleOpen: boolean;
+  /** Desktop rail shows its labels (#1377). */
+  railPinned: boolean;
+  toggleRailPinned: () => void;
   setHydrated: (hydrated: boolean) => void;
   setDesktopSidebarOpen: (open: boolean) => void;
   toggleDesktopSidebar: () => void;
@@ -28,6 +31,8 @@ export const useMailLayoutStore = create<MailLayoutState>()(
       desktopChatOpen: false,
       desktopHeaderOpen: true,
       desktopConsoleOpen: false,
+      railPinned: false,
+      toggleRailPinned: () => set((s) => ({ railPinned: !s.railPinned })),
       setHydrated: (hydrated) => set({ hydrated }),
       setDesktopSidebarOpen: (open) => set({ desktopSidebarOpen: open }),
       toggleDesktopSidebar: () =>
@@ -50,6 +55,7 @@ export const useMailLayoutStore = create<MailLayoutState>()(
         desktopChatOpen: state.desktopChatOpen,
         desktopHeaderOpen: state.desktopHeaderOpen,
         desktopConsoleOpen: state.desktopConsoleOpen,
+        railPinned: state.railPinned,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

@@ -31,7 +31,6 @@ import { FilterEditor } from "@/components/mail/filter-editor";
 import { SnoozePicker } from "@/components/mail/snooze-picker";
 import type { Folder } from "@/types/email";
 
-import { WorkspaceNavItems } from "./sidebar-parts/workspace-nav-items";
 import { LabelTreeNode } from "./sidebar-parts/label-tree-node";
 import { LogoutButton } from "./sidebar-parts/logout-button";
 
@@ -86,8 +85,6 @@ export function MailSidebar({ className, onCompose }: SidebarProps) {
           Compose
         </Button>
       </div>
-
-      <WorkspaceNavItems />
 
       <Separator />
 

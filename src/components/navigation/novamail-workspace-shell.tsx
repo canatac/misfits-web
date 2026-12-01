@@ -6,8 +6,11 @@ import { cn } from "@/lib/utils";
 import { ChatPanel } from "@/components/mail/chat-panel";
 import { TerminalConsole } from "@/components/mail/terminal-console";
 import { VscodeLayoutControls } from "@/components/mail/vscode-layout-controls";
-import { MailSidebar } from "@/components/mail/sidebar";
-import { NovaMailIconRail } from "@/components/mail/novamail-icon-rail";
+import { AppRail } from "@/components/navigation/app-rail";
+import {
+  MobileTabBar,
+  MobileTabBarSpacer,
+} from "@/components/navigation/mobile-tab-bar";
 import { NovamailShellHeader } from "@/components/navigation/novamail-shell-header";
 import { WorkspaceBuildFooter } from "@/components/navigation/workspace-build-footer";
 import { useChatStore } from "@/stores/chat-store";
@@ -27,10 +30,9 @@ export function NovamailWorkspaceShell({
   const [activeVibe, setActiveVibe] = useState("Formal");
 
   const hydrated = useMailLayoutStore((s) => s.hydrated);
-  const desktopSidebarOpen = useMailLayoutStore((s) => s.desktopSidebarOpen);
-  const toggleDesktopSidebar = useMailLayoutStore(
-    (s) => s.toggleDesktopSidebar
-  );
+  // Outside /mail there are no folders: the sidebar control pins the rail.
+  const railPinned = useMailLayoutStore((s) => s.railPinned);
+  const toggleRailPinned = useMailLayoutStore((s) => s.toggleRailPinned);
   const desktopHeaderOpen = useMailLayoutStore((s) => s.desktopHeaderOpen);
   const toggleDesktopHeader = useMailLayoutStore((s) => s.toggleDesktopHeader);
   const desktopConsoleOpen = useMailLayoutStore((s) => s.desktopConsoleOpen);
@@ -59,8 +61,8 @@ export function NovamailWorkspaceShell({
       {desktopHeaderOpen && (
         <NovamailShellHeader
           onOpenSearch={() => router.push("/mail")}
-          isSidebarCollapsed={!desktopSidebarOpen}
-          onToggleSidebar={toggleDesktopSidebar}
+          isSidebarCollapsed={!railPinned}
+          onToggleSidebar={toggleRailPinned}
           isHeaderCollapsed={!desktopHeaderOpen}
           onToggleHeader={toggleDesktopHeader}
           isBottomConsoleOpen={desktopConsoleOpen}
@@ -76,8 +78,8 @@ export function NovamailWorkspaceShell({
         {!desktopHeaderOpen && (
           <div className="absolute top-3 right-3 z-30 hidden lg:block">
             <VscodeLayoutControls
-              isSidebarCollapsed={!desktopSidebarOpen}
-              onToggleSidebar={toggleDesktopSidebar}
+              isSidebarCollapsed={!railPinned}
+              onToggleSidebar={toggleRailPinned}
               isHeaderCollapsed={!desktopHeaderOpen}
               onToggleHeader={toggleDesktopHeader}
               isBottomConsoleOpen={desktopConsoleOpen}
@@ -88,22 +90,7 @@ export function NovamailWorkspaceShell({
           </div>
         )}
 
-        {!desktopSidebarOpen && (
-          <NovaMailIconRail onCompose={() => router.push("/compose")} />
-        )}
-        <div
-          className={cn(
-            "hidden h-full shrink-0 overflow-hidden border-r border-[#242427] bg-[#101012]/95 transition-all duration-200 ease-out lg:block",
-            desktopSidebarOpen ? "lg:w-80" : "lg:w-0"
-          )}
-        >
-          {desktopSidebarOpen && (
-            <MailSidebar
-              onCompose={() => router.push("/compose")}
-              className="h-full"
-            />
-          )}
-        </div>
+        <AppRail onCompose={() => router.push("/compose")} />
 
         <main
           className={cn(
@@ -115,6 +102,7 @@ export function NovamailWorkspaceShell({
           <div className="mx-auto flex min-h-full w-full max-w-[1920px] flex-col">
             <div className="flex-1">{children}</div>
             <WorkspaceBuildFooter />
+            <MobileTabBarSpacer />
           </div>
         </main>
 
@@ -140,6 +128,7 @@ export function NovamailWorkspaceShell({
         isOpen={desktopConsoleOpen}
         onClose={() => setDesktopConsoleOpen(false)}
       />
+      <MobileTabBar />
     </div>
   );
 }
