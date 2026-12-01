@@ -1,7 +1,7 @@
 "use client";
 
 import { MailSidebar } from "@/components/mail/sidebar";
-import { NovaMailIconRail } from "@/components/mail/novamail-icon-rail";
+import { AppRail } from "@/components/navigation/app-rail";
 import { cn } from "@/lib/utils";
 
 export interface MailSidebarHostProps {
@@ -19,7 +19,7 @@ export function MailSidebarHost({
 }: MailSidebarHostProps) {
   return (
     <>
-      {!desktopSidebarOpen && <NovaMailIconRail onCompose={onCompose} />}
+      <AppRail onCompose={onCompose} />
 
       <div
         className={cn(

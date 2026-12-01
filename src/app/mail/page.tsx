@@ -20,6 +20,10 @@ import { useComposerStore } from "@/stores/composer-store";
 import { useAccountStore } from "@/stores/account-store";
 import { useChatStore } from "@/stores/chat-store";
 import { MobileTopBar } from "./parts/MobileTopBar";
+import {
+  MobileTabBar,
+  MobileTabBarSpacer,
+} from "@/components/navigation/mobile-tab-bar";
 import { MailSidebarHost } from "./parts/MailSidebarHost";
 import { MailWorkspace } from "./parts/MailWorkspace";
 import { MailPageOverlays } from "./parts/MailPageOverlays";
@@ -252,6 +256,8 @@ export default function MailPage() {
       </div>
 
       <WorkspaceBuildFooter className="shrink-0 border-[#242427] bg-[#0A0A0B]/95 px-3 pb-2" />
+      <MobileTabBarSpacer />
+      <MobileTabBar onCompose={handleCompose} />
 
       <MailPageOverlays
         composerOpen={composerOpen}
