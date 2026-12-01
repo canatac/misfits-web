@@ -19,11 +19,18 @@ import { useMailLayoutStore } from "@/stores/mail-layout-store";
 interface NovamailWorkspaceShellProps {
   children: ReactNode;
   contentClassName?: string;
+  /**
+   * The page fills the visible height instead of growing with its content,
+   * so a page that scrolls inside itself (the composer) keeps its bottom
+   * on screen (#1381).
+   */
+  fill?: boolean;
 }
 
 export function NovamailWorkspaceShell({
   children,
   contentClassName,
+  fill = false,
 }: NovamailWorkspaceShellProps) {
   const router = useRouter();
 
@@ -57,7 +64,7 @@ export function NovamailWorkspaceShell({
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#09090B] text-[#E4E4E7]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#09090B] text-[#E4E4E7]">
       {desktopHeaderOpen && (
         <NovamailShellHeader
           onOpenSearch={() => router.push("/mail")}
@@ -99,8 +106,14 @@ export function NovamailWorkspaceShell({
             desktopConsoleOpen && "pb-[18rem]"
           )}
         >
-          <div className="mx-auto flex min-h-full w-full max-w-[1920px] flex-col">
-            <div className="flex-1">{children}</div>
+          <div
+            data-testid="workspace-content"
+            className={cn(
+              "mx-auto flex w-full max-w-[1920px] flex-col",
+              fill ? "h-full" : "min-h-full"
+            )}
+          >
+            <div className={cn("flex-1", fill && "min-h-0")}>{children}</div>
             <WorkspaceBuildFooter />
             <MobileTabBarSpacer />
           </div>
