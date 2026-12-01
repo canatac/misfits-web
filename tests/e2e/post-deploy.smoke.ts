@@ -170,15 +170,21 @@ test("compose", async () => {
   await noProblem();
 });
 
+/** The errors of the provider catalogue the page can show: those of
+ * src/hooks/use-oauth2-providers.ts (misfits-web#1393), and the former one of
+ * reimagined-guide#784. A unit test keeps it in step with the hook (#1399). */
+const CATALOGUE_ERROR =
+  /Provider catalogue request failed|external account service is temporarily unavailable|external account service could not be found|Unable to load external account providers/;
+
 test("add account: provider catalogue", async () => {
   // reimagined-guide#784: "Provider catalogue request failed (HTTP 500)".
-  await page.goto("/mail");
-  await page.getByTestId("account-selector-trigger").click();
+  // The accounts are managed in the admin since misfits-web#1388 (#1399).
+  await page.goto("/admin/accounts");
+  await visible("connect-external-account", 30_000);
   const catalogue = page.waitForResponse((r) => r.url().includes("/api/external-accounts/oauth2/providers"));
-  await page.getByTestId("add-account-menu-item").click();
+  await page.getByTestId("connect-external-account").click();
   const status = (await catalogue).status();
   expect(status, `GET /api/external-accounts/oauth2/providers answered ${status}`).toBeLessThan(400);
-  await expect(page.getByText(/Provider catalogue request failed/)).toHaveCount(0);
+  await expect(page.getByText(CATALOGUE_ERROR)).toHaveCount(0);
   await noProblem();
-  await page.keyboard.press("Escape");
 });
