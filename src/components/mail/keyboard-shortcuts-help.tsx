@@ -25,6 +25,7 @@ const FRENCH_LABELS: Record<string, string> = {
   "Select all emails": "Tout sélectionner",
   "Toggle sidebar": "Basculer la barre latérale",
   "Toggle chat": "Basculer le chat",
+  "Toggle keyboard shortcuts help": "Afficher l'aide des raccourcis clavier",
 };
 
 function bindingToDisplay(binding: ShortcutBinding) {
@@ -39,10 +40,6 @@ function bindingToDisplay(binding: ShortcutBinding) {
 function getAllShortcuts(): Array<{ key: string; label: string; category: string }> {
   const bindings = [...DEFAULT_BINDINGS];
   const shortcuts = bindings.map(bindingToDisplay);
-  shortcuts.push(
-    { key: "Ctrl+B", label: "Basculer la barre latérale", category: "Affichage" },
-    { key: "Ctrl+J", label: "Basculer le chat", category: "Affichage" }
-  );
   return shortcuts;
 }
 
@@ -52,6 +49,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   Actions: "Actions",
   Recherche: "Recherche",
   Affichage: "Affichage",
+  Display: "Affichage",
+  Selection: "Sélection",
 };
 
 function getFrenchCategory(category: string): string {

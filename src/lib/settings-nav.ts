@@ -14,6 +14,7 @@ export interface SettingsSection {
 
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   { id: "general", label: "General", href: "/settings/general", description: "Theme, language, display" },
+  { id: "keyboard-shortcuts", label: "Keyboard Shortcuts", href: "/settings/keyboard-shortcuts", description: "View and manage keyboard shortcuts" },
   { id: "notifications", label: "Notifications", href: "/settings/notifications", description: "Email alerts, sounds" },
   { id: "accounts", label: "Accounts", href: "/settings/accounts", description: "Manage email accounts" },
   { id: "filters", label: "Filters", href: "/settings/filters", description: "Inbox rules, blocked senders" },

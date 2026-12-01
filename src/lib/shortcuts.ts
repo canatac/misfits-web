@@ -57,6 +57,9 @@ export const DEFAULT_BINDINGS: ShortcutBinding[] = [
   { action: "send", label: "Send email", shortcut: "Ctrl+Enter", category: "Compose" },
   { action: "undo", label: "Undo last action", shortcut: "Ctrl+z", category: "Actions" },
   { action: "selectAll", label: "Select all emails", shortcut: "*", category: "Selection" },
+  { action: "toggleShortcutsHelp", label: "Toggle keyboard shortcuts help", shortcut: "Ctrl+/", category: "Navigation" },
+  { action: "toggleSidebar", label: "Toggle sidebar", shortcut: "Ctrl+b", category: "Display" },
+  { action: "toggleChat", label: "Toggle chat", shortcut: "Ctrl+j", category: "Display" },
 ];
 
 export const PRESETS: ShortcutPreset[] = [

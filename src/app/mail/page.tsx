@@ -19,6 +19,7 @@ import { useThreads } from "@/hooks/use-threads";
 import { useComposerStore } from "@/stores/composer-store";
 import { useAccountStore } from "@/stores/account-store";
 import { useChatStore } from "@/stores/chat-store";
+import { useKeyboardShortcutsHelpStore } from "@/stores/keyboard-shortcuts-help-store";
 import { MobileTopBar } from "./parts/MobileTopBar";
 import {
   MobileTabBar,
@@ -41,7 +42,8 @@ export default function MailPage() {
   const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const [activeVibe, setActiveVibe] = useState("Formal");
-  const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
+  const openHelp = useKeyboardShortcutsHelpStore((s) => s.openHelp);
+  const closeHelp = useKeyboardShortcutsHelpStore((s) => s.closeHelp);
 
   const selectedEmailId = useEmailStore((s) => s.selectedEmailId);
   const hasSelectedEmailInList = useEmailStore((s) =>
@@ -174,7 +176,7 @@ export default function MailPage() {
     onToggleSidebar: handleToggleSidebarShortcut,
     onToggleChat: handleToggleChatShortcut,
     onCloseOverlay: closeActiveOverlay,
-    onToggleShortcutsHelp: () => setShortcutsHelpOpen((prev) => !prev),
+    onToggleShortcutsHelp: openHelp,
   });
 
   const handleToggleRightPanel = () => {
@@ -271,10 +273,7 @@ export default function MailPage() {
         setDesktopConsoleOpen={setDesktopConsoleOpen}
       />
 
-      <KeyboardShortcutsHelp
-        open={shortcutsHelpOpen}
-        onClose={() => setShortcutsHelpOpen(false)}
-      />
+      <KeyboardShortcutsHelp />
     </div>
   );
 }
