@@ -1,2 +1,6 @@
 issue,scenario,status
-issue-1325-post-deploy-check-compose,@AC1,pending
+issue-1335-external-account-flow-http-500-error-messaging,@AC1,pending
+issue-1335-external-account-flow-http-500-error-messaging,@AC2,pending
+issue-1335-external-account-flow-http-500-error-messaging,@AC3,pending
+issue-1335-external-account-flow-http-500-error-messaging,@AC4,pending
+issue-1335-external-account-flow-http-500-error-messaging,@AC5,pending
