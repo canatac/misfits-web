@@ -1,5 +1,5 @@
 /**
- * Tests for the OAuth2 provider picker states (issue #1104, #1183).
+ * Tests for the OAuth2 provider picker states (issue #1104, #1183, #1335).
  *
  * Uses only packages present in package.json (@testing-library/react,
  * vitest) and native DOM assertions, so typecheck and lint stay green.
