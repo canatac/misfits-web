@@ -13,12 +13,12 @@ vi.mock("@/lib/repositories", () => ({
   },
 }));
 
-describe("performFetchEmails default inbox seed", () => {
+describe("performFetchEmails inbox state", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("injects one test email when inbox API returns empty", async () => {
+  it("keeps an empty inbox empty, never a made-up email (#1365)", async () => {
     const fetchEmailsMock = vi.mocked(emailRepository.fetchEmails);
     fetchEmailsMock.mockResolvedValueOnce({ emails: [], total: 0 });
 
@@ -55,10 +55,10 @@ describe("performFetchEmails default inbox seed", () => {
       undefined
     );
 
-    expect(state.emails).toHaveLength(1);
-    expect(state.emails[0]?.id).toBe("inbox-seed-default-test-email");
-    expect(state.folders[0]?.totalCount).toBe(1);
-    expect(state.folders[0]?.unreadCount).toBe(1);
+    expect(state.error).toBeNull();
+    expect(state.emails).toHaveLength(0);
+    expect(state.folders[0]?.totalCount).toBe(0);
+    expect(state.folders[0]?.unreadCount).toBe(0);
   });
 
   it("maps inbox 404 to auth-guard regression message", async () => {
