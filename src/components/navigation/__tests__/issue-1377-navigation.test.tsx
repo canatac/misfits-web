@@ -113,7 +113,7 @@ describe("AC3: the « Plus » sheet", () => {
       "Déconnexion",
     ]);
     expect(within(sheet).getByRole("link", { name: "Paramètres" }).getAttribute("href")).toBe(
-      "/settings/accounts"
+      "/settings/ai"
     );
   });
 

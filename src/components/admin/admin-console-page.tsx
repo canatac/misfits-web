@@ -9,6 +9,7 @@ import {
 } from "./tabs/AdminOverviewSections";
 import { UsersTab } from "./tabs/UsersTab";
 import { ChangelogTab } from "./tabs/ChangelogTab";
+import { AccountsTab } from "./tabs/AccountsTab";
 import type { MonitoringWindow } from "@/types/monitoring";
 import type { SecuritySeverity } from "@/types/security";
 import { type AdminTab } from "./admin-console-constants";
@@ -225,6 +226,16 @@ export function AdminConsolePage({
           aria-labelledby="admin-tab-changelog"
         >
           <ChangelogTab adminChangelog={adminChangelog} />
+        </section>
+      )}
+
+      {activeTab === "accounts" && (
+        <section
+          role="tabpanel"
+          id="admin-panel-accounts"
+          aria-labelledby="admin-tab-accounts"
+        >
+          <AccountsTab />
         </section>
       )}
 

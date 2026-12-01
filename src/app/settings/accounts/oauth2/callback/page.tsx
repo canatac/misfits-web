@@ -92,7 +92,7 @@ export default function OAuth2CallbackPage() {
         if (cancelled) return;
         if (response.ok) {
           setStatus({ kind: "success" });
-          window.setTimeout(() => router.push("/settings/accounts"), 1200);
+          window.setTimeout(() => router.push("/admin/accounts"), 1200);
           return;
         }
         const payload = (await response.json().catch(() => null)) as {
@@ -164,7 +164,7 @@ export default function OAuth2CallbackPage() {
             </div>
             <div className="flex items-center gap-2">
               <Button asChild size="sm" variant="outline">
-                <Link href="/settings/accounts" className="inline-flex items-center gap-1">
+                <Link href="/admin/accounts" className="inline-flex items-center gap-1">
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Reconnect the account
                 </Link>

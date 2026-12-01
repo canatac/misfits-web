@@ -16,6 +16,7 @@ export type AdminTab =
   | "security"
   | "deliverability-ops"
   | "changelog"
+  | "accounts"
   | "change-requests"
   | "users";
 
