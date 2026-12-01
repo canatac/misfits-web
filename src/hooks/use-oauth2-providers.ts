@@ -33,7 +33,24 @@ export function useOAuth2Providers(enabled: boolean): UseOAuth2ProvidersResult {
     })
       .then(async (response) => {
         if (!response.ok) {
-          throw new Error(`Provider catalogue request failed (HTTP ${response.status}).`);
+          // User-friendly error messages based on HTTP status
+          if (response.status === 500) {
+            throw new Error(
+              "The external account service is temporarily unavailable. Please try again later."
+            );
+          } else if (response.status === 404) {
+            throw new Error(
+              "The external account service could not be found. Please try again later."
+            );
+          } else if (response.status >= 400 && response.status < 500) {
+            throw new Error(
+              "Unable to load external account providers. Please check your connection and try again."
+            );
+          } else {
+            throw new Error(
+              "The external account service is temporarily unavailable. Please try again later."
+            );
+          }
         }
         const payload = (await response.json()) as {
           providers?: OAuth2ProviderOption[];
@@ -47,11 +64,14 @@ export function useOAuth2Providers(enabled: boolean): UseOAuth2ProvidersResult {
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "The provider catalogue could not be loaded."
-        );
+        // User-friendly error message for network errors
+        const userFriendlyMessage =
+          cause instanceof Error && cause.message.includes("HTTP 500")
+            ? "The external account service is temporarily unavailable. Please try again later."
+            : cause instanceof Error
+              ? cause.message
+              : "The external account service is temporarily unavailable. Please try again later.";
+        setError(userFriendlyMessage);
         setLoading(false);
       });
 

@@ -7,7 +7,7 @@
  * add-account modal) and passed down as props, so this component does not
  * import the data hook and no circular dependency remains.
  *
- * States (issue #1104, #1183):
+ * States (issue #1104, #1183, #1335):
  *  - loading: the provider catalogue is being fetched;
  *  - empty: the catalogue answered with no provider;
  *  - error: the catalogue request failed, with a retry action;
