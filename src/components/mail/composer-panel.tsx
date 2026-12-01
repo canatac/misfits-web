@@ -214,7 +214,7 @@ export function ComposerPanel({
         </div>
       )}
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className={cn("flex flex-col gap-0", isCompact ? "p-2" : "p-4")}>
           <ComposerRecipients
             to={to}
@@ -250,7 +250,7 @@ export function ComposerPanel({
             value={body}
             onChange={setBody}
             isFullScreen={false}
-            placeholder="Write your email… (Cmd/Ctrl+Enter to send)"
+            placeholder="Write your email…"
             onEditorReady={setAiEditor}
             onToggleAI={() => setShowAIPanel((v) => !v)}
             aiActive={showAIPanel}

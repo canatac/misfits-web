@@ -104,8 +104,8 @@ function ComposePageContent() {
   }, []);
 
   return (
-    <NovamailWorkspaceShell contentClassName="overflow-hidden p-0">
-      <div className="mx-auto flex h-full w-full max-w-4xl flex-col p-4">
+    <NovamailWorkspaceShell contentClassName="overflow-hidden p-0" fill>
+      <div className="mx-auto flex h-full w-full max-w-4xl flex-col p-2 sm:p-4">
         <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-[#202024] bg-[#0F0F11]/92 shadow-2xl">
           {/* Its close button (#1373): the composer closed, back to the inbox. */}
           <ComposerPanel
