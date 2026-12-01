@@ -8,6 +8,7 @@ import { VscodeLayoutControls } from "@/components/mail/vscode-layout-controls";
 import { ThemeToggle } from "@/components/mail/theme-toggle";
 import { HelpButton } from "@/components/mail/keyboard-shortcuts-help";
 import { useKeyboardShortcutsHelpStore } from "@/stores/keyboard-shortcuts-help-store";
+import Image from "next/image";
 
 interface NovamailShellHeaderProps {
   onOpenSearch: () => void;
@@ -144,10 +145,13 @@ export function NovamailShellHeader({
         >
           <div className="h-8 w-8 overflow-hidden rounded-full border-2 border-[#C49B66] p-0.5 transition-transform group-hover:scale-105">
             {user?.avatarUrl ? (
-              <img
+              <Image
                 src={user.avatarUrl}
                 alt={fallbackName}
+                width={32}
+                height={32}
                 className="h-full w-full rounded-full object-cover"
+                unoptimized
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1D1D20] text-xs font-bold text-[#C49B66]">

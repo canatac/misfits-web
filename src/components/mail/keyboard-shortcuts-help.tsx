@@ -153,7 +153,7 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
         <div className="space-y-6">
           {categories.length === 0 ? (
             <div className="text-center py-8 text-sm text-[#71717A]">
-              Aucun raccourci trouvé pour "{searchQuery}"
+              Aucun raccourci trouvé pour &quot;{searchQuery}&quot;
             </div>
           ) : (
             categories.map((category) => (
