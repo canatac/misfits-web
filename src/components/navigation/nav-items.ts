@@ -38,7 +38,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: "docs", href: "/docs", label: "Docs", icon: BookOpen, rail: "bottom", mobile: "more" },
   {
     id: "settings",
-    href: "/settings/accounts",
+    href: "/settings/ai",
     matchPrefix: "/settings",
     label: "Paramètres",
     icon: Settings,
