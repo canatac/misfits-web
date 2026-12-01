@@ -2,72 +2,121 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { X, Search, HelpCircle } from "lucide-react";
+import { useKeyboardShortcutsHelpStore } from "@/stores/keyboard-shortcuts-help-store";
+import { DEFAULT_BINDINGS, type ShortcutBinding } from "@/lib/shortcuts";
 
 interface KeyboardShortcutsHelpProps {
-  open: boolean;
-  onClose: () => void;
+  open?: boolean;
+  onClose?: () => void;
 }
 
-const SHORTCUTS = [
-  { key: "J / K", label: "Message suivant / précédent", category: "Navigation" },
-  { key: "G", label: "Aller au dossier", category: "Navigation" },
-  { key: "C", label: "Composer un message", category: "Actions" },
-  { key: "E", label: "Archiver", category: "Actions" },
-  { key: "#", label: "Supprimer", category: "Actions" },
-  { key: "R", label: "Répondre", category: "Actions" },
-  { key: "A", label: "Répondre à tous", category: "Actions" },
-  { key: "S", label: "Étoile / retirer l'étoile", category: "Actions" },
-  { key: "U", label: "Marquer comme non lu", category: "Actions" },
-  { key: "/", label: "Rechercher", category: "Recherche" },
-  { key: "⌘/Ctrl + K", label: "Palette de commandes", category: "Recherche" },
-  { key: "⌘/Ctrl + B", label: "Afficher / masquer la barre latérale", category: "Affichage" },
-  { key: "⌘/Ctrl + J", label: "Afficher / masquer le panneau assistant", category: "Affichage" },
-  { key: "⌘/Ctrl + /", label: "Afficher cette aide", category: "Navigation" },
-  { key: "Esc", label: "Fermer", category: "Navigation" },
-  { key: "⌘/Ctrl + Enter", label: "Envoyer le message", category: "Composition" },
-  { key: "⌘/Ctrl + Z", label: "Annuler", category: "Composition" },
-];
+const FRENCH_LABELS: Record<string, string> = {
+  "Compose new email": "Composer",
+  "Reply to email": "Répondre",
+  "Archive email": "Archiver",
+  "Delete email": "Supprimer",
+  "Star/Pin email": "Épingler",
+  "Snooze email": "Reporter",
+  "Next email": "Suivant",
+  "Previous email": "Précédent",
+  "Search emails": "Rechercher",
+  "Send email": "Envoyer",
+  "Undo last action": "Annuler",
+  "Select all emails": "Tout sélectionner",
+  "Toggle sidebar": "Basculer la barre latérale",
+  "Toggle chat": "Basculer le chat",
+};
+
+function bindingToDisplay(binding: ShortcutBinding) {
+  const category = binding.action === "search" ? "Recherche" : binding.category;
+  return {
+    key: binding.shortcut,
+    label: FRENCH_LABELS[binding.label] ?? binding.label,
+    category: category,
+  };
+}
+
+function getAllShortcuts(): Array<{ key: string; label: string; category: string }> {
+  const bindings = [...DEFAULT_BINDINGS];
+  const shortcuts = bindings.map(bindingToDisplay);
+  shortcuts.push(
+    { key: "Ctrl+B", label: "Basculer la barre latérale", category: "Affichage" },
+    { key: "Ctrl+J", label: "Basculer le chat", category: "Affichage" }
+  );
+  return shortcuts;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  Navigation: "Navigation",
+  Compose: "Composition",
+  Actions: "Actions",
+  Recherche: "Recherche",
+  Affichage: "Affichage",
+};
+
+function getFrenchCategory(category: string): string {
+  return CATEGORY_LABELS[category] ?? category;
+}
 
 export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
-  open,
-  onClose,
+  open: controlledOpen,
+  onClose: externalOnClose,
 }) => {
+  const { isOpen: storeOpen, closeHelp, openHelp } = useKeyboardShortcutsHelpStore();
+  const isOpen = controlledOpen !== undefined ? controlledOpen : storeOpen;
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
+  const allShortcuts = useMemo(() => getAllShortcuts(), []);
+
   useEffect(() => {
-    if (!open) return;
+    if (!isOpen) return;
     setSearchQuery("");
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        if (controlledOpen !== undefined) {
+          externalOnClose?.();
+        } else {
+          closeHelp();
+        }
       }
     };
     document.addEventListener("keydown", onKeyDown);
     searchRef.current?.focus();
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [isOpen, closeHelp, externalOnClose, controlledOpen]);
 
   const filteredShortcuts = useMemo(() => {
-    if (!searchQuery.trim()) return SHORTCUTS;
+    if (!searchQuery.trim()) return allShortcuts;
     const query = searchQuery.toLowerCase();
-    return SHORTCUTS.filter(
+    return allShortcuts.filter(
       (s) =>
         s.label.toLowerCase().includes(query) ||
         s.key.toLowerCase().includes(query) ||
         s.category.toLowerCase().includes(query)
     );
-  }, [searchQuery]);
+  }, [searchQuery, allShortcuts]);
 
-  const categories = [...new Set(filteredShortcuts.map((s) => s.category))];
+  const categories = useMemo(() => {
+    const cats = [...new Set(filteredShortcuts.map((s) => s.category))];
+    return cats.map(getFrenchCategory);
+  }, [filteredShortcuts]);
 
-  if (!open) return null;
+  const handleClose = () => {
+    if (controlledOpen !== undefined) {
+      externalOnClose?.();
+    } else {
+      closeHelp();
+    }
+  };
+
+  if (!isOpen) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={handleClose}
       role="dialog"
       aria-modal="true"
       aria-label="Raccourcis clavier"
@@ -80,7 +129,7 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white">Raccourcis clavier</h2>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 rounded-lg bg-[#1D1D20] border border-[#242427] text-[#A1A1AA] hover:text-white hover:border-[#C49B66]/40 transition-colors"
             aria-label="Fermer"
           >
@@ -88,7 +137,6 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
           </button>
         </div>
 
-        {/* Search field */}
         <div className="relative mb-6">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717A]" />
           <input
@@ -105,7 +153,7 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
         <div className="space-y-6">
           {categories.length === 0 ? (
             <div className="text-center py-8 text-sm text-[#71717A]">
-              Aucun raccourci trouvé pour &quot;{searchQuery}&quot;
+              Aucun raccourci trouvé pour "{searchQuery}"
             </div>
           ) : (
             categories.map((category) => (
@@ -115,7 +163,7 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
                 </h3>
                 <div className="space-y-2">
                   {filteredShortcuts
-                    .filter((s) => s.category === category)
+                    .filter((s) => getFrenchCategory(s.category) === category)
                     .map((s) => (
                       <div
                         key={s.key}
