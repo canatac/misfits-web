@@ -15,6 +15,10 @@ import en from "@/i18n/messages/en";
 
 const STORAGE_KEY = "misfits.locale";
 
+// #1357 (AC3): a browser in a language the interface does not have, with no
+// stored choice, gets English.
+const FALLBACK_LOCALE: Locale = "en";
+
 const MESSAGES = {
   fr,
   en,
@@ -50,16 +54,15 @@ function detectLocale(): Locale {
   const browser = navigator.language.toLowerCase();
   if (browser.startsWith("fr")) return "fr";
   if (browser.startsWith("en")) return "en";
-  return DEFAULT_LOCALE;
+  return FALLBACK_LOCALE;
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    if (typeof window === "undefined") return DEFAULT_LOCALE;
-    const detected = detectLocale();
-    document.documentElement.lang = detected;
-    return detected;
-  });
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+
+  useEffect(() => {
+    setLocaleState(detectLocale());
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
