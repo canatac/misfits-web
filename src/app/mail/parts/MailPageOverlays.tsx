@@ -10,7 +10,6 @@ import { useCallback, useEffect, useState } from "react";
 import { ComposerPanel } from "@/components/mail/composer-panel";
 import { SearchOverlay } from "@/components/mail/search-overlay";
 import { ChatPanel } from "@/components/mail/chat-panel";
-import { ChatTrigger } from "@/components/mail/chat-trigger";
 import { ReminderBanner } from "@/components/mail/reminder-banner";
 import { TerminalConsole } from "@/components/mail/terminal-console";
 import { HelpButton, KeyboardShortcutsHelp } from "@/components/mail/keyboard-shortcuts-help";
@@ -112,7 +111,6 @@ export function MailPageOverlays({
           />
         </>
       )}
-      {!isDesktop && <ChatTrigger />}
 
       <TerminalConsole
         isOpen={desktopConsoleOpen}
