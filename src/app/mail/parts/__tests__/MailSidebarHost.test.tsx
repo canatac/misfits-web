@@ -10,8 +10,8 @@ vi.mock("@/components/mail/sidebar", () => ({
   ),
 }));
 
-vi.mock("@/components/mail/novamail-icon-rail", () => ({
-  NovaMailIconRail: ({ onCompose }: { onCompose: () => void }) => (
+vi.mock("@/components/navigation/app-rail", () => ({
+  AppRail: ({ onCompose }: { onCompose: () => void }) => (
     <button onClick={onCompose} aria-label="compose">
       compose
     </button>
@@ -79,7 +79,8 @@ describe("MailSidebarHost sidebar animation", () => {
     });
   });
 
-  describe("NovaMailIconRail visibility", () => {
+  // #1377 AC4: the app rail is there whether the folder sidebar is open or not.
+  describe("AppRail visibility", () => {
     it("renders icon rail when sidebar is collapsed", () => {
       render(
         <MailSidebarHost {...defaultProps} desktopSidebarOpen={false} />
@@ -89,13 +90,11 @@ describe("MailSidebarHost sidebar animation", () => {
       ).toBeDefined();
     });
 
-    it("hides icon rail when sidebar is open", () => {
-      const { container } = render(
-        <MailSidebarHost {...defaultProps} desktopSidebarOpen />
-      );
+    it("keeps the app rail when the folder sidebar is open", () => {
+      render(<MailSidebarHost {...defaultProps} desktopSidebarOpen />);
       expect(
-        container.querySelector("button[aria-label=\"compose\"]")
-      ).toBeNull();
+        screen.getByRole("button", { name: /compose/i })
+      ).toBeDefined();
     });
   });
 });

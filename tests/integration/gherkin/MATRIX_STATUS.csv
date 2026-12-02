@@ -1,2 +1,4 @@
-issue,scenario,status
-issue-1325-post-deploy-check-compose,@AC1,pending
+issue,feature_file,scenario_count,status,last_updated
+issue-1330-keyboard-shortcuts-help-panel,tests/integration/gherkin/features/issue-1330-keyboard-shortcuts-help-panel.feature,5,pending,2026-12-01
+issue-1335-external-account-flow-http-500-error-messaging,tests/integration/gherkin/features/issue-1335-external-account-flow-http-500-error-messaging.feature,5,pending,2026-12-01
+issue-1346-external-account-flow-provider-catalogue-error-messaging,tests/integration/gherkin/features/issue-1346-external-account-flow-provider-catalogue-error-messaging.feature,4,pending,2026-12-01

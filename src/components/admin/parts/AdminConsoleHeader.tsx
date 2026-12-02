@@ -25,6 +25,7 @@ const TABS: ReadonlyArray<readonly [AdminTab, string]> = [
   ["security", "Sécurité"],
   ["deliverability-ops", "Deliverability Ops"],
   ["changelog", "Changelog"],
+  ["accounts", "Comptes mail"],
   ["change-requests", "Change requests"],
   ["users", "Utilisateurs"],
 ] as const;

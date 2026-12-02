@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MailSidebar } from "@/components/mail/sidebar";
+import { AppRail } from "@/components/navigation/app-rail";
 
 let pathname = "/dashboard";
 const push = vi.fn();
@@ -93,18 +94,13 @@ describe("MailSidebar folder navigation", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("shows Files workspace entry in sidebar", () => {
+  // #250 kept Files reachable from /mail. Since #1377 the app entries live
+  // in the app rail, which /mail always renders next to the folder sidebar.
+  it("keeps Files reachable from /mail through the app rail", () => {
     pathname = "/mail";
-
-    const qc = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    render(
-      <QueryClientProvider client={qc}>
-        <MailSidebar />
-      </QueryClientProvider>
-    );
-
-    expect(screen.getByTestId("files-link")).toBeTruthy();
+    render(<AppRail onCompose={vi.fn()} />);
+    expect(
+      screen.getByRole("link", { name: "Fichiers" }).getAttribute("href")
+    ).toBe("/files");
   });
 });

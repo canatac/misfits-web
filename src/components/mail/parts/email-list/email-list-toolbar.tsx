@@ -131,10 +131,6 @@ export function EmailListToolbar({
 }: EmailListToolbarProps) {
   return (
     <div className="flex flex-col gap-2 border-b border-[#242427] bg-[#121214] p-3">
-      <div className="flex items-center justify-between rounded-xl border border-[#242427] bg-[#0A0A0B] px-3 py-2 text-xs">
-        <span className="font-semibold text-[#E0E0E0]">Focus Inbox</span>
-        <span className="font-mono text-[#C49B66]">Signal trié IA</span>
-      </div>
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-fg)]" />

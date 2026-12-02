@@ -2,13 +2,13 @@
 
 /**
  * Account Selector — dropdown listing every connected account with a color
- * dot, email, and unread badge, plus a unified-inbox toggle and an "Add account"
- * button that opens the AddAccountModal (Issue #154).
+ * dot, email, and unread badge, plus a unified-inbox toggle (Issue #154).
+ * Adding an account and choosing the default one are in the admin (#1387).
  *
  * Replaces the static ACCOUNTS placeholder that previously lived in the sidebar.
  */
 import * as React from "react";
-import { ChevronDown, Mail, Plus, Check, Layers, Star } from "lucide-react";
+import { ChevronDown, Check, Layers, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAccountStore } from "@/stores/account-store";
 import { useEmailStore } from "@/stores/email-store";
-import { AddAccountModal } from "@/components/mail/add-account-modal";
 
 function initialsOf(email: string): string {
   const local = email.split("@")[0] ?? email;
@@ -42,15 +41,12 @@ export function AccountSelector({ className }: AccountSelectorProps) {
   const isUnifiedInbox = useAccountStore((s) => s.isUnifiedInbox);
   const setActiveAccount = useAccountStore((s) => s.setActiveAccount);
   const toggleUnifiedInbox = useAccountStore((s) => s.toggleUnifiedInbox);
-  const setDefaultAccount = useAccountStore((s) => s.setDefaultAccount);
 
   // Unread counts per account (derived from the email store's current emails).
   const emails = useEmailStore((s) => s.emails);
 
   const activeAccount =
     accounts.find((a) => a.id === activeAccountId) ?? accounts[0] ?? null;
-
-  const [addOpen, setAddOpen] = React.useState(false);
 
   const unreadByAccount = React.useMemo(() => {
     const counts = new Map<string, number>();
@@ -183,32 +179,9 @@ export function AccountSelector({ className }: AccountSelectorProps) {
             </p>
           )}
 
-          <DropdownMenuSeparator />
-
-          {/* Make default action for the active account */}
-          {activeAccount && !activeAccount.isDefault && (
-            <DropdownMenuItem
-              onClick={() => setDefaultAccount(activeAccount.id)}
-              className="gap-2"
-            >
-              <Star className="h-4 w-4" />
-              Make default
-            </DropdownMenuItem>
-          )}
-
-          {/* Add account */}
-          <DropdownMenuItem
-            onClick={() => setAddOpen(true)}
-            className="gap-2 text-[var(--color-brand-500)]"
-            data-testid="add-account-menu-item"
-          >
-            <Plus className="h-4 w-4" />
-            Add account
-          </DropdownMenuItem>
+          {/* Managing the accounts is in the admin (#1387). */}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <AddAccountModal open={addOpen} onOpenChange={setAddOpen} />
     </div>
   );
 }

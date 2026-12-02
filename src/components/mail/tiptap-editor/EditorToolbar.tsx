@@ -47,19 +47,22 @@ export function EditorToolbar({
     <div className="flex flex-wrap items-center gap-0.5 border-b border-[var(--color-border)] px-2 py-1.5">
       <ToolbarButton
         icon={Bold}
-        label="Bold (Ctrl+B)"
+        label="Bold"
+        shortcut="Ctrl+B"
         active={editor.isActive("bold")}
         onClick={() => editor.chain().focus().toggleBold().run()}
       />
       <ToolbarButton
         icon={Italic}
-        label="Italic (Ctrl+I)"
+        label="Italic"
+        shortcut="Ctrl+I"
         active={editor.isActive("italic")}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       />
       <ToolbarButton
         icon={UnderlineIcon}
-        label="Underline (Ctrl+U)"
+        label="Underline"
+        shortcut="Ctrl+U"
         active={editor.isActive("underline")}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
       />
