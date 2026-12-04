@@ -28,6 +28,14 @@ const SHORTCUTS = [
   { key: "⌘/Ctrl + Z", label: "Annuler", category: "Composition" },
 ];
 
+// #1330: the shortcuts are listed by the context where they act — the
+// inbox, the composer, the settings of the display — then by category.
+const CONTEXTS = [
+  { id: "inbox", label: "Boîte de réception", categories: ["Navigation", "Actions", "Recherche"] },
+  { id: "compose", label: "Rédaction", categories: ["Composition"] },
+  { id: "settings", label: "Réglages", categories: ["Affichage"] },
+];
+
 export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
   open,
   onClose,
@@ -60,7 +68,12 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
     );
   }, [searchQuery]);
 
-  const categories = [...new Set(filteredShortcuts.map((s) => s.category))];
+  const contexts = CONTEXTS.map((context) => ({
+    ...context,
+    categories: context.categories.filter((category) =>
+      filteredShortcuts.some((s) => s.category === category)
+    ),
+  })).filter((context) => context.categories.length > 0);
 
   if (!open) return null;
 
@@ -103,32 +116,42 @@ export const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
         </div>
 
         <div className="space-y-6">
-          {categories.length === 0 ? (
+          {contexts.length === 0 ? (
             <div className="text-center py-8 text-sm text-[#71717A]">
               Aucun raccourci trouvé pour &quot;{searchQuery}&quot;
             </div>
           ) : (
-            categories.map((category) => (
-              <div key={category}>
-                <h3 className="text-xs font-semibold text-[#C49B66] uppercase tracking-wider mb-3">
-                  {category}
-                </h3>
-                <div className="space-y-2">
-                  {filteredShortcuts
-                    .filter((s) => s.category === category)
-                    .map((s) => (
-                      <div
-                        key={s.key}
-                        className="flex items-center justify-between py-2 px-3 rounded-lg bg-[#0A0A0B] border border-[#242427]"
-                      >
-                        <span className="text-sm text-[#E0E0E0]">{s.label}</span>
-                        <span className="px-2 py-1 rounded bg-[#1D1D20] text-[#C49B66] font-mono text-xs border border-[#242427]">
-                          {s.key}
-                        </span>
-                      </div>
-                    ))}
-                </div>
-              </div>
+            contexts.map((context) => (
+              <section
+                key={context.id}
+                aria-label={context.label}
+                data-testid={`shortcuts-context-${context.id}`}
+                className="space-y-4"
+              >
+                <h3 className="text-sm font-bold text-white">{context.label}</h3>
+                {context.categories.map((category) => (
+                  <div key={category}>
+                    <h4 className="text-xs font-semibold text-[#C49B66] uppercase tracking-wider mb-3">
+                      {category}
+                    </h4>
+                    <div className="space-y-2">
+                      {filteredShortcuts
+                        .filter((s) => s.category === category)
+                        .map((s) => (
+                          <div
+                            key={s.key}
+                            className="flex items-center justify-between py-2 px-3 rounded-lg bg-[#0A0A0B] border border-[#242427]"
+                          >
+                            <span className="text-sm text-[#E0E0E0]">{s.label}</span>
+                            <span className="px-2 py-1 rounded bg-[#1D1D20] text-[#C49B66] font-mono text-xs border border-[#242427]">
+                              {s.key}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </section>
             ))
           )}
         </div>
