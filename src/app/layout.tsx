@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
+import { DEFAULT_LOCALE } from "@/i18n/config";
 import "@/styles/globals.css";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html suppressHydrationWarning>
+    // #1357: the server renders the default language, so the html element
+    // carries its lang before the I18nProvider sets the locale of the user.
+    <html lang={DEFAULT_LOCALE} suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>
