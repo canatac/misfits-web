@@ -8,6 +8,7 @@
  */
 import * as React from "react";
 import type { OAuth2ProviderOption } from "@/components/mail/add-account-modal/oauth2-provider-picker";
+import { useI18n } from "@/i18n/provider";
 
 export interface UseOAuth2ProvidersResult {
   options: OAuth2ProviderOption[] | null;
@@ -17,6 +18,7 @@ export interface UseOAuth2ProvidersResult {
 }
 
 export function useOAuth2Providers(enabled: boolean): UseOAuth2ProvidersResult {
+  const { t } = useI18n();
   const [options, setOptions] = React.useState<OAuth2ProviderOption[] | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -35,21 +37,13 @@ export function useOAuth2Providers(enabled: boolean): UseOAuth2ProvidersResult {
         if (!response.ok) {
           // User-friendly error messages based on HTTP status
           if (response.status === 500) {
-            throw new Error(
-              "The external account service is temporarily unavailable. Please try again later."
-            );
+            throw new Error(t("oauth2Providers.error.serverError"));
           } else if (response.status === 404) {
-            throw new Error(
-              "The external account service could not be found. Please try again later."
-            );
+            throw new Error(t("oauth2Providers.error.notFound"));
           } else if (response.status >= 400 && response.status < 500) {
-            throw new Error(
-              "Unable to load external account providers. Please check your connection and try again."
-            );
+            throw new Error(t("oauth2Providers.error.clientError"));
           } else {
-            throw new Error(
-              "The external account service is temporarily unavailable. Please try again later."
-            );
+            throw new Error(t("oauth2Providers.error.generic"));
           }
         }
         const payload = (await response.json()) as {
@@ -65,12 +59,7 @@ export function useOAuth2Providers(enabled: boolean): UseOAuth2ProvidersResult {
       .catch((cause: unknown) => {
         if (cancelled) return;
         // User-friendly error message for network errors
-        const userFriendlyMessage =
-          cause instanceof Error && cause.message.includes("HTTP 500")
-            ? "The external account service is temporarily unavailable. Please try again later."
-            : cause instanceof Error
-              ? cause.message
-              : "The external account service is temporarily unavailable. Please try again later.";
+        const userFriendlyMessage = t("oauth2Providers.error.network");
         setError(userFriendlyMessage);
         setLoading(false);
       });
@@ -78,7 +67,7 @@ export function useOAuth2Providers(enabled: boolean): UseOAuth2ProvidersResult {
     return () => {
       cancelled = true;
     };
-  }, [enabled, attempt]);
+  }, [enabled, attempt, t]);
 
   return {
     options,
