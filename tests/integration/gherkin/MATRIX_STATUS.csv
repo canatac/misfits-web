@@ -1,4 +1,9 @@
-issue,feature_file,scenario_count,status,last_updated
-issue-1330-keyboard-shortcuts-help-panel,tests/integration/gherkin/features/issue-1330-keyboard-shortcuts-help-panel.feature,5,pending,2026-12-01
-issue-1335-external-account-flow-http-500-error-messaging,tests/integration/gherkin/features/issue-1335-external-account-flow-http-500-error-messaging.feature,5,pending,2026-12-01
-issue-1346-external-account-flow-provider-catalogue-error-messaging,tests/integration/gherkin/features/issue-1346-external-account-flow-provider-catalogue-error-messaging.feature,4,pending,2026-12-01
+feature,scenario,status,last_updated
+issue-1333-composer-empty-subject-body-validation.feature,Prevent sending email with empty subject,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Prevent sending email with whitespace-only subject,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Prevent sending email with empty body,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Prevent sending email with whitespace-only body,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Display clear inline error messages for empty subject and body,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Validation provides immediate feedback on send attempt,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Error messages are accessible to screen readers,pending,2026-12-04
+issue-1333-composer-empty-subject-body-validation.feature,Empty subject is auto-replaced with '(No Subject)' before validation,pending,2026-12-04
