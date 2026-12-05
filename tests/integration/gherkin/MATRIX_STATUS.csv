@@ -1,4 +1,6 @@
-issue,feature_file,scenario_count,status,last_updated
-issue-1330-keyboard-shortcuts-help-panel,tests/integration/gherkin/features/issue-1330-keyboard-shortcuts-help-panel.feature,5,pending,2026-12-01
-issue-1335-external-account-flow-http-500-error-messaging,tests/integration/gherkin/features/issue-1335-external-account-flow-http-500-error-messaging.feature,5,pending,2026-12-01
-issue-1346-external-account-flow-provider-catalogue-error-messaging,tests/integration/gherkin/features/issue-1346-external-account-flow-provider-catalogue-error-messaging.feature,4,pending,2026-12-01
+feature_file,scenario,status,issue
+issue-1334-composer-missing-attachment-warning.feature,Warning appears when body contains attachment keywords but no attachments are present,pending,1334
+issue-1334-composer-missing-attachment-warning.feature,Warning is displayed before send and can be dismissed by user,pending,1334
+issue-1334-composer-missing-attachment-warning.feature,Warning includes option to attach files directly from the warning,pending,1334
+issue-1334-composer-missing-attachment-warning.feature,Warning is accessible to screen readers,pending,1334
+issue-1334-composer-missing-attachment-warning.feature,Warning does not block sending (user can choose to send without attachments),pending,1334
