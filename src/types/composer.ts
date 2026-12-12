@@ -82,6 +82,12 @@ export interface ComposeDraft {
   /** Thread/In-Reply-To metadata for replies. */
   inReplyTo?: string;
   references?: string[];
+  /**
+   * A tagged form of the user's own address (`name+REF@domain`), kept from
+   * an agent's draft so the replies carry its reference. Unset: the server
+   * sends from the user's address.
+   */
+  from?: string;
 }
 
 /** Result of validating a recipient email address. */

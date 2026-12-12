@@ -138,6 +138,7 @@ export const initialComposerState = {
   isDirty: false,
   inReplyTo: undefined as string | undefined,
   references: undefined as string[] | undefined,
+  from: undefined as string | undefined,
   sending: false,
   sendError: null as string | null,
   saveStatus: "idle" as SaveStatus,
@@ -147,6 +148,8 @@ export const initialComposerState = {
 
 /** Pre-fill payload used to open the composer for a reply/forward/template. */
 export interface ComposerPrefill {
+  /** See `ComposeDraft.from`. */
+  from?: string;
   to?: Recipient[];
   cc?: Recipient[];
   bcc?: Recipient[];

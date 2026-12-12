@@ -9,6 +9,7 @@ import {
   draftToPrefill,
   fileAwayDraft,
   resumeDraft,
+  taggedSender,
   textToHtml,
   type DraftEmail,
 } from "../resume-draft";
@@ -51,6 +52,17 @@ describe("resume a draft in the composer", () => {
     expect(p.subject).toBe("Devis");
     expect(p.body).toBe(draft.body);
     expect(p.inReplyTo).toBe("<abc@example.org>");
+  });
+
+  it("keeps the sender only when it carries a reference", () => {
+    expect(taggedSender("alice+F2026-118@example.org")).toBe(
+      "alice+F2026-118@example.org"
+    );
+    expect(taggedSender("alice@example.org")).toBeUndefined();
+    expect(taggedSender(undefined)).toBeUndefined();
+    const from = { address: "alice+F2026-118@example.org" };
+    expect(draftToPrefill({ ...draft, from }).from).toBe(from.address);
+    expect(draftToPrefill(draft).from).toBeUndefined();
   });
 
   it("turns a plain text body into HTML", () => {
