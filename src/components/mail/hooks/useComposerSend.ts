@@ -40,9 +40,15 @@ function buildDraft(
 interface UseComposerSendOpts {
   variant: "panel" | "page";
   onClose?: () => void;
+  /** After a send succeeds (e.g. to file away the draft it came from). */
+  onSent?: () => void;
 }
 
-export function useComposerSend({ variant, onClose }: UseComposerSendOpts) {
+export function useComposerSend({
+  variant,
+  onClose,
+  onSent,
+}: UseComposerSendOpts) {
   const router = useRouter();
   const { to, cc, bcc, body, attachments, signature, sendError, reset, saveDraft } =
     useComposerStore();
@@ -140,6 +146,7 @@ export function useComposerSend({ variant, onClose }: UseComposerSendOpts) {
         if (currentFolder !== "sent") {
           void fetchEmails(currentFolder, { preserveSelection: true });
         }
+        onSent?.();
         reset();
         if (onClose) onClose();
         else if (variant === "page") router.push("/mail");
@@ -155,6 +162,7 @@ export function useComposerSend({ variant, onClose }: UseComposerSendOpts) {
       fetchEmails,
       currentFolder,
       onClose,
+      onSent,
       reset,
       variant,
       router,

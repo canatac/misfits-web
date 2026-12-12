@@ -4,9 +4,11 @@
  * Compose page — full-page composer.
  *
  * Routed from the sidebar Compose button or the 'c' keyboard shortcut.
- * Supports ?reply=EMAIL_ID and ?forward=EMAIL_ID query params to pre-fill.
+ * Supports ?reply=EMAIL_ID and ?forward=EMAIL_ID query params to pre-fill,
+ * and ?draft=EMAIL_ID to resume a draft of the Drafts folder (the link an
+ * agent gives after saving one), attachments included.
  */
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { NovamailWorkspaceShell } from "@/components/navigation/novamail-workspace-shell";
 import { ComposerPanel } from "@/components/mail/composer-panel";
@@ -18,6 +20,7 @@ import {
 import { getMockEmailById } from "@/lib/mock-emails";
 import type { Recipient } from "@/types/composer";
 import type { Email } from "@/types/email";
+import { fileAwayDraft, resumeDraft } from "./_lib/resume-draft";
 
 function emailToRecipient(email: string, name?: string): Recipient {
   return {
@@ -82,6 +85,11 @@ function ComposePageContent() {
 
   const replyId = searchParams.get("reply");
   const forwardId = searchParams.get("forward");
+  const draftId = searchParams.get("draft");
+  const loadDraft = useComposerStore((s) => s.loadDraft);
+  const [draftState, setDraftState] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
 
   const computedPrefill = useMemo<ComposerPrefill | null>(() => {
     if (replyId) {
@@ -97,6 +105,16 @@ function ComposePageContent() {
 
   // Open the composer once on mount with the resolved pre-fill (if any).
   useEffect(() => {
+    if (draftId) {
+      openComposer(null);
+      resumeDraft(draftId)
+        .then(({ prefill, attachments }) => {
+          loadDraft({ ...prefill, attachments });
+          setDraftState("ready");
+        })
+        .catch(() => setDraftState("error"));
+      return;
+    }
     if (!composerOpen) {
       openComposer(computedPrefill);
     }
@@ -115,8 +133,24 @@ function ComposePageContent() {
               closeComposer();
               router.push("/mail");
             }}
+            onSent={
+              draftId
+                ? () => void fileAwayDraft(draftId).catch(() => undefined)
+                : undefined
+            }
           />
         </div>
+        {draftId && draftState !== "ready" && (
+          <p
+            role="status"
+            className="mt-2 text-xs text-[var(--color-muted-fg)]"
+            data-testid="draft-resume-status"
+          >
+            {draftState === "loading"
+              ? "Chargement du brouillon et de ses pièces jointes…"
+              : "Le brouillon n'a pas pu être chargé : il a peut-être déjà été envoyé ou supprimé."}
+          </p>
+        )}
         {prefill && replyId && (
           <p className="mt-2 text-xs text-[var(--color-muted-fg)]">
             Replying to email {replyId}.
