@@ -41,6 +41,7 @@ describe("resume an agent's draft", () => {
     const file = new File(["%PDF"], "devis.pdf", { type: "application/pdf" });
     resumeDraft.mockResolvedValue({
       prefill: {
+        from: "alice+F2026-118@example.org",
         to: [{ id: "r1", email: "marie@example.org", type: "to" }],
         subject: "Devis",
         body: "Bonjour",
@@ -71,6 +72,10 @@ describe("resume an agent's draft", () => {
     expect(s.to.map((r) => r.email)).toEqual(["marie@example.org"]);
     expect(s.attachments.map((a) => a.filename)).toEqual(["devis.pdf"]);
     expect(screen.queryByTestId("draft-resume-status")).toBeNull();
+    expect(s.from).toBe("alice+F2026-118@example.org");
+    expect(screen.getByTestId("draft-sender").textContent).toContain(
+      "alice+F2026-118@example.org"
+    );
 
     act(() => panelProps.onSent!());
     expect(fileAwayDraft).toHaveBeenCalledWith("d1");

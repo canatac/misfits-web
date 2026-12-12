@@ -34,6 +34,7 @@ export async function sendEmailRequest(
       attachments,
       inReplyTo: draft.inReplyTo,
       references: draft.references,
+      ...(draft.from ? { from: draft.from } : {}),
       ...options,
     }),
   });

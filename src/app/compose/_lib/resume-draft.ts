@@ -16,6 +16,7 @@ interface Address {
 
 export interface DraftEmail {
   id: string;
+  from?: Address;
   to: Address[];
   cc?: Address[];
   subject: string;
@@ -59,8 +60,15 @@ export function textToHtml(text: string): string {
     .replace(/\r?\n/g, "<br>");
 }
 
+/** The sender, kept only when tagged (`name+REF@domain`, see replyTag). */
+export function taggedSender(address: string | undefined): string | undefined {
+  const local = address?.split("@")[0] ?? "";
+  return local.includes("+") ? address : undefined;
+}
+
 export function draftToPrefill(email: DraftEmail): ComposerPrefill {
   return {
+    from: taggedSender(email.from?.address),
     to: recipients(email.to, "to"),
     cc: recipients(email.cc, "cc"),
     subject: email.subject ?? "",

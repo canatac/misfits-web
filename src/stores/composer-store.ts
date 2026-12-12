@@ -57,6 +57,7 @@ export interface ComposerStore {
   isDirty: boolean;
   inReplyTo?: string;
   references?: string[];
+  from?: string;
   // Send state
   sending: boolean;
   sendError: string | null;
@@ -200,6 +201,7 @@ export const useComposerStore = create<ComposerStore>((set, get) => ({
       signature: draft.signature ?? s.signature,
       inReplyTo: draft.inReplyTo,
       references: draft.references,
+      from: draft.from ?? s.from,
       isDirty: true,
     });
   },
