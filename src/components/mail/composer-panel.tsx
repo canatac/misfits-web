@@ -35,12 +35,14 @@ import {
 interface ComposerPanelProps {
   variant?: "panel" | "page";
   onClose?: () => void;
+  onSent?: () => void;
   className?: string;
 }
 
 export function ComposerPanel({
   variant = "panel",
   onClose,
+  onSent,
   className,
 }: ComposerPanelProps) {
   const store = useComposerStore();
@@ -93,7 +95,7 @@ export function ComposerPanel({
     handleUndoSend,
     handleSaveDraft,
     handleDiscard,
-  } = useComposerSend({ variant, onClose });
+  } = useComposerSend({ variant, onClose, onSent });
 
   // Initialise signature + autosave on mount.
   useEffect(() => {
