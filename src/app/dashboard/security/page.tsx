@@ -4,6 +4,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { ProfileSection } from "./_components/profile-section";
 import { GithubLinkSection } from "@/app/settings/security/_components/github-link-section";
 import { AccessKeysSection } from "./_components/access-keys-section";
+import { AgentAccessSection } from "./_components/agent-access-section";
 import { MailboxSection } from "./_components/mailbox-section";
 import { LlmSection } from "./_components/llm-section";
 import { useSecurityState } from "./_hooks/use-security-state";
@@ -32,7 +33,8 @@ export default function DashboardSecurityPage() {
           Gestion du Compte & Sécurité
         </h1>
         <p className="mt-1 text-sm text-[#A1A1AA]">
-          Profil, clés d&apos;accès, boîtes agrégées, et configuration LLM.
+          Profil, clés d&apos;accès, accès des agents, boîtes agrégées, et
+          configuration LLM.
         </p>
       </div>
 
@@ -41,6 +43,7 @@ export default function DashboardSecurityPage() {
           nowhere, the operator did not find the link of GitHub there. */}
       <GithubLinkSection />
       <AccessKeysSection />
+      <AgentAccessSection />
       <MailboxSection
         mailboxSecrets={state.mailboxSecrets}
         upsertMailboxSecret={state.upsertMailboxSecret}
