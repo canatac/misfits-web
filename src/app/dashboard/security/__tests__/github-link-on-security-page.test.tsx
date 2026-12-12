@@ -19,6 +19,9 @@ vi.mock("../_components/profile-section", () => ({
 vi.mock("../_components/access-keys-section", () => ({
   AccessKeysSection: () => null,
 }));
+vi.mock("../_components/agent-access-section", () => ({
+  AgentAccessSection: () => null,
+}));
 vi.mock("../_components/mailbox-section", () => ({
   MailboxSection: () => null,
 }));
