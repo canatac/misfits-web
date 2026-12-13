@@ -34,6 +34,7 @@ function buildDraft(
     updatedAt: new Date().toISOString(),
     inReplyTo: s.inReplyTo,
     references: s.references,
+    from: s.from,
   };
 }
 

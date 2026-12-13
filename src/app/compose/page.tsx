@@ -87,6 +87,7 @@ function ComposePageContent() {
   const forwardId = searchParams.get("forward");
   const draftId = searchParams.get("draft");
   const loadDraft = useComposerStore((s) => s.loadDraft);
+  const sender = useComposerStore((s) => s.from);
   const [draftState, setDraftState] = useState<"loading" | "ready" | "error">(
     "loading"
   );
@@ -140,6 +141,15 @@ function ComposePageContent() {
             }
           />
         </div>
+        {draftId && sender && (
+          <p
+            className="mt-2 text-xs text-[var(--color-muted-fg)]"
+            data-testid="draft-sender"
+          >
+            Envoyé depuis {sender} : les réponses reviendront dans votre boîte
+            avec cette référence.
+          </p>
+        )}
         {draftId && draftState !== "ready" && (
           <p
             role="status"

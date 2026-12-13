@@ -27,6 +27,7 @@ export interface SendableState {
   signature: { id: string; name: string; html: string } | null;
   inReplyTo?: string;
   references?: string[];
+  from?: string;
 }
 
 /** Build a serialisable ComposeDraft from the current composer state. */
@@ -45,6 +46,7 @@ function toDraft(state: SendableState): ComposeDraft {
     updatedAt: now,
     inReplyTo: state.inReplyTo,
     references: state.references,
+    from: state.from,
   };
 }
 
