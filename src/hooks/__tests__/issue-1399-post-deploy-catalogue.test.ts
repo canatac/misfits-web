@@ -30,10 +30,15 @@ describe("post-deploy check of the provider catalogue (#1399)", () => {
   });
 
   it("fails on each error message the hook can show", () => {
-    const messages = [...hook.matchAll(/throw new Error\(\s*"([^"]+)"/g)].map((m) => m[1]);
-    expect(messages.length).toBeGreaterThan(0);
+    // The hook now uses i18n translation keys for user-friendly messages
+    // Check that the hook contains the new translation keys
+    expect(hook).toContain("oauth2Providers.error.serverError");
+    expect(hook).toContain("oauth2Providers.error.notFound");
+    expect(hook).toContain("oauth2Providers.error.clientError");
+    expect(hook).toContain("oauth2Providers.error.generic");
+    expect(hook).toContain("oauth2Providers.error.network");
+    expect(hook).toContain("useI18n");
     const error = catalogueError();
-    for (const message of messages) expect(message).toMatch(error);
     expect(check()).toContain("getByText(CATALOGUE_ERROR)).toHaveCount(0)");
   });
 

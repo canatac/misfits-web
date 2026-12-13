@@ -24,7 +24,7 @@ const en = {
       unread: "Unread emails",
       highSignal: "Watch >80%",
       actions: "Actions",
-      alerts: "Alerts",
+      alerts: "Alertes",
       storage: "Storage",
       receivedTonight: "received overnight",
       newslettersHighSignal: "high-signal newsletters",
@@ -53,6 +53,19 @@ const en = {
   errorBoundary: {
     fallbackTitle: "Something went wrong",
     fallbackMessage: "An unexpected error occurred. Please try again.",
+  },
+  oauth2Providers: {
+    error: {
+      title: "Unable to load external account providers",
+      message: "The external account service is temporarily unavailable.",
+      action: "Please try again later or contact support if this persists.",
+      retry: "Retry",
+      serverError: "Unable to load external account providers. The service is temporarily unavailable. Please try again later or contact support if this persists.",
+      notFound: "Unable to load external account providers. The service endpoint was not found. Please try again later or contact support if this persists.",
+      clientError: "Unable to load external account providers. There was a problem with the request. Please try again later or contact support if this persists.",
+      generic: "Unable to load external account providers. An unexpected error occurred. Please try again later or contact support if this persists.",
+      network: "Unable to load external account providers. A network error occurred. Please check your connection and try again.",
+    },
   },
 } as const;
 
