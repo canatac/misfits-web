@@ -25,11 +25,8 @@ export function useEmailBodyHydration(email: Email | null) {
     setDetailLoading(true);
     void (async () => {
       try {
-        const { mailAuthHeaders } = await import("@/lib/mail-api");
-        const res = await fetch(`/api/emails/${encodeURIComponent(emailId)}`, {
-          headers: mailAuthHeaders(),
-          credentials: "include",
-        });
+        const { mailFetch } = await import("@/lib/attachment-download");
+        const res = await mailFetch(`/api/emails/${encodeURIComponent(emailId)}`);
         if (!res.ok || cancelled) return;
         const full = normalizeEmailRecord((await res.json()) as Email);
         if (cancelled) return;
