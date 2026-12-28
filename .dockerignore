@@ -17,3 +17,5 @@ vitest.config.ts
 playwright-report
 test-results
 coverage
+.forgejo
+deploy

@@ -1,0 +1,191 @@
+name: CI/CD (Forgejo) - check, build, deploy the webmail
+
+# While .forgejo/workflows exists, Forgejo ignores .github/workflows: the
+# GitHub pipeline (cicd.yml) is left as it is for the GitHub side.
+# Not ported: the issues that the post-deploy checks open (GitHub API).
+#
+# Same runner as mailguard (label local, rootless Podman of the user
+# runner, UID 1002). A pull request runs the checks only. A push on master,
+# or a manual run on master, also builds the image and deploys it.
+#
+# Secrets (repository settings > Actions > Secrets), with the names and the
+# values they have in mailguard: SCW_REGISTRY_ENDPOINT, SCW_SECRET_KEY,
+# VM_IP, VM_KNOWN_HOSTS, OP_SERVICE_ACCOUNT_TOKEN. Optional: QA_TEST_LOGIN
+# and QA_TEST_PASSWORD (without them the interface checks are skipped).
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  quality:
+    name: Lint + Typecheck + Test
+    runs-on: local
+    container:
+      image: docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.0 --activate
+          pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm exec next lint --max-warnings=0
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Architecture guard (layer boundaries)
+        run: node scripts/arch_guard.mjs
+
+      - name: LOC guard (max 300 lines per file)
+        run: node scripts/loc_guard.mjs
+
+      - name: Dependency-cruiser (cycles, orphans)
+        run: pnpm exec depcruise src --config .dependency-cruiser.cjs
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Unit tests of the post-deploy scripts (no network)
+        run: python3 -I -m unittest discover -s .github/scripts -v
+
+  # Builds through the runner's own Podman (socket mounted), as mailguard.
+  build-push:
+    name: Build & push the image (SCW Registry)
+    needs: quality
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: local
+    container:
+      image: quay.io/podman/stable:latest@sha256:41fe0c05e78b416fada8402536017d51ce7c5425a5993e75ea294a936bede595
+      volumes:
+        - /run/user/1002/podman/podman.sock:/run/podman/podman.sock
+    env:
+      CONTAINER_HOST: unix:///run/podman/podman.sock
+      REGISTRY: ${{ secrets.SCW_REGISTRY_ENDPOINT }}
+    steps:
+      - name: Node and git for actions/checkout
+        run: dnf install -y --setopt=install_weak_deps=False nodejs git-core
+
+      - uses: actions/checkout@v4
+
+      # --format docker: the OCI format drops the HEALTHCHECK.
+      - name: Build
+        run: |
+          podman --remote build --format docker -f Dockerfile \
+            --build-arg "NEXT_PUBLIC_MISFITS_WEB_BUILD_VERSION=misfits-web@${{ github.sha }}" \
+            -t "$REGISTRY/misfits-web:latest" \
+            -t "$REGISTRY/misfits-web:${{ github.sha }}" .
+
+      # latest too: each deploy of mailguard pulls it.
+      - name: Push
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+        run: |
+          for tag in "${{ github.sha }}" latest; do
+            podman --remote push --creds "nologin:$SCW_SECRET_KEY" "$REGISTRY/misfits-web:$tag"
+          done
+
+  deploy:
+    name: Deploy the webmail to the VM
+    needs: build-push
+    runs-on: local
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    container:
+      image: docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    env:
+      VM: debian@${{ secrets.VM_IP }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 1Password CLI
+        run: |
+          curl -fsS https://downloads.1password.com/linux/keys/1password.asc \
+            | gpg --dearmor --output /usr/share/keyrings/1password-archive-keyring.gpg
+          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main' \
+            > /etc/apt/sources.list.d/1password.list
+          apt-get update
+          apt-get install -y --no-install-recommends openssh-client 1password-cli
+
+      # Same key and same host key check as the deploy of mailguard.
+      - name: SSH key from 1Password, host key of the VM
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+          VM_IP: ${{ secrets.VM_IP }}
+        run: |
+          install -d -m 700 ~/.ssh
+          op read "op://hermes/ssh-hermes-smtp/private-key" | tr -d '\r' > ~/.ssh/id_vm
+          [ -z "$(tail -c1 ~/.ssh/id_vm)" ] || echo >> ~/.ssh/id_vm
+          chmod 600 ~/.ssh/id_vm
+          ssh-keygen -y -f ~/.ssh/id_vm > /dev/null || { echo "::error::the key read from 1Password is not a usable private key"; exit 1; }
+          # A bare public key is given the host VM_IP. No accept-new: an
+          # unknown key stops the deploy.
+          printf '%s\n' "$VM_KNOWN_HOSTS" | tr -d '\r' | awk -v ip="$VM_IP" '
+            /^[[:space:]]*(#|$)/ { next }
+            /^(ssh-|ecdsa-|sk-)/ { print ip, $1, $2; next }
+            { print }' > ~/.ssh/known_hosts
+          if ! ssh-keygen -F "$VM_IP" -f ~/.ssh/known_hosts > /dev/null; then
+            echo "::error::VM_KNOWN_HOSTS has no key for the host VM_IP. Hosts and key types it holds:"
+            awk '{ print "  " $1, $2 }' ~/.ssh/known_hosts
+            exit 1
+          fi
+          printf 'Host *\n  IdentityFile ~/.ssh/id_vm\n  StrictHostKeyChecking yes\n  ConnectTimeout 15\n' > ~/.ssh/config
+
+      - name: Log the VM in to the registry
+        env:
+          REGISTRY: ${{ secrets.SCW_REGISTRY_ENDPOINT }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+        run: printf '%s' "$SCW_SECRET_KEY" | ssh "$VM" "sudo docker login '$REGISTRY' -u nologin --password-stdin"
+
+      - name: Deploy
+        env:
+          REGISTRY: ${{ secrets.SCW_REGISTRY_ENDPOINT }}
+        run: |
+          ssh "$VM" \
+            INJECT_SCW_REGISTRY_ENDPOINT="$REGISTRY" \
+            INJECT_WEB_SHA="${{ github.sha }}" \
+            bash -s < deploy/vm/deploy-web.sh
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -rf ~/.ssh
+
+      - name: Check the site
+        run: bash deploy/verify-web.sh https://mail.misfits.ai "${{ github.sha }}"
+
+  post-deploy-smoke:
+    name: Post-deploy checks - interface on production
+    needs: deploy
+    runs-on: local
+    container:
+      image: docker.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    env:
+      QA_BASE_URL: https://mail.misfits.ai
+      QA_TEST_LOGIN: ${{ secrets.QA_TEST_LOGIN }}
+      QA_TEST_PASSWORD: ${{ secrets.QA_TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checks of the interface (read-only)
+        run: |
+          if [ -z "$QA_TEST_LOGIN" ] || [ -z "$QA_TEST_PASSWORD" ]; then
+            echo "::warning::QA_TEST_LOGIN and QA_TEST_PASSWORD are not set: interface checks skipped"
+            exit 0
+          fi
+          corepack enable
+          corepack prepare pnpm@9.15.0 --activate
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test -c tests/e2e/playwright.config.ts

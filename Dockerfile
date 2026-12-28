@@ -5,7 +5,7 @@
 # ============================================================
 # Stage 1: Deps (cached unless package.json/lockfile change)
 # ============================================================
-FROM node:22-alpine AS deps
+FROM docker.io/library/node:22-alpine AS deps
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
@@ -17,7 +17,7 @@ RUN pnpm install --frozen-lockfile --prod=false || pnpm install
 # ============================================================
 # Stage 2: Build
 # ============================================================
-FROM node:22-alpine AS builder
+FROM docker.io/library/node:22-alpine AS builder
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
@@ -35,7 +35,7 @@ RUN pnpm build
 # ============================================================
 # Stage 3: Runner (production) — minimal image
 # ============================================================
-FROM node:22-alpine AS runner
+FROM docker.io/library/node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
