@@ -25,7 +25,7 @@ interface MobileTabBarProps {
 
 /** Room for the tab bar at the bottom of a page, so it hides no content. */
 export function MobileTabBarSpacer() {
-  return <div aria-hidden="true" data-testid="mobile-tab-bar-spacer" className="h-16 shrink-0 lg:hidden" />;
+  return <div aria-hidden="true" data-testid="mobile-tab-bar-spacer" className="box-content h-16 shrink-0 pb-[env(safe-area-inset-bottom)] lg:hidden" />;
 }
 
 const tabClass = (active: boolean) =>

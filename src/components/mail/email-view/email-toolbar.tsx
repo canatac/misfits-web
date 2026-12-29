@@ -12,6 +12,7 @@ import {
   Sparkles,
   Search,
   BellPlus,
+  BookOpen,
 } from "lucide-react";
 import { ImmersiveReadingButton } from "../immersive-reading";
 import { cn } from "@/lib/utils";
@@ -65,9 +66,11 @@ export function EmailToolbar({
   isReadingActive,
   onToggleReadingMode,
 }: EmailToolbarProps) {
+  // pr-14: the room of the close button that MailWorkspace puts over the corner.
+  // Under 1024 px the labels are hidden and the secondary actions are in "More".
   return (
-    <div className="flex items-center gap-1 border-b border-[#242427] bg-[#121214] px-3 py-2">
-      <div className="mr-2 rounded-lg border border-[#242427] bg-[#0A0A0B] px-2 py-1 font-mono text-[10px] text-[#C49B66]">
+    <div className="flex items-center gap-1 border-b border-[#242427] bg-[#121214] py-2 pr-14 pl-3">
+      <div className="mr-2 hidden rounded-lg border border-[#242427] bg-[#0A0A0B] px-2 py-1 font-mono text-[10px] text-[#C49B66] 2xl:block">
         Focus reader
       </div>
       <Button variant="ghost" size="icon" onClick={onArchive} aria-label="Archive">
@@ -80,15 +83,16 @@ export function EmailToolbar({
         variant="ghost"
         size="icon"
         onClick={onMarkUnread}
+        className="hidden lg:inline-flex"
         aria-label="Mark as unread"
       >
         <MailOpen className="h-4 w-4" />
       </Button>
-      <Separator orientation="vertical" className="mx-1 h-6" />
+      <Separator orientation="vertical" className="mx-1 hidden h-6 lg:block" />
       <Button
         variant="ghost"
         size="sm"
-        className={cn("gap-1.5", isFollowUp && "text-[var(--color-warning-500)]")}
+        className={cn("hidden gap-1.5 lg:inline-flex", isFollowUp && "text-[var(--color-warning-500)]")}
         onClick={onToggleFollowUp}
         aria-label={isFollowUp ? "Remove follow-up" : "Mark as follow-up"}
         data-testid="email-followup-toggle"
@@ -96,17 +100,35 @@ export function EmailToolbar({
         <BellPlus className="h-4 w-4" />
         {isFollowUp ? "Following" : "Follow"}
       </Button>
-      <Button variant="ghost" size="sm" onClick={onReply} className="gap-1.5">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onReply}
+        className="gap-1.5"
+        aria-label="Reply"
+      >
         <Reply className="h-4 w-4" />
-        Reply
+        <span className="hidden 2xl:inline">Reply</span>
       </Button>
-      <Button variant="ghost" size="sm" onClick={onReplyAll} className="gap-1.5">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onReplyAll}
+        className="gap-1.5"
+        aria-label="Reply All"
+      >
         <ReplyAll className="h-4 w-4" />
-        Reply All
+        <span className="hidden 2xl:inline">Reply All</span>
       </Button>
-      <Button variant="ghost" size="sm" onClick={onForward} className="gap-1.5">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onForward}
+        className="gap-1.5"
+        aria-label="Forward"
+      >
         <Forward className="h-4 w-4" />
-        Forward
+        <span className="hidden 2xl:inline">Forward</span>
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -117,7 +139,7 @@ export function EmailToolbar({
             aria-label="Demander à Hermes"
           >
             <Sparkles className="h-4 w-4" />
-            Demander à Hermes
+            <span className="hidden 2xl:inline">Demander à Hermes</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -134,12 +156,14 @@ export function EmailToolbar({
       <ImmersiveReadingButton
         onClick={onToggleReadingMode}
         isActive={isReadingActive}
+        className="hidden lg:block"
         data-testid="reading-mode-toggle"
       />
       <Button
         variant="ghost"
         size="icon"
         onClick={onFindInPage}
+        className="hidden lg:inline-flex"
         aria-label="Find in email"
         data-testid="find-in-page-button"
       >
@@ -149,6 +173,7 @@ export function EmailToolbar({
         variant="ghost"
         size="icon"
         onClick={onToggleStar}
+        className="hidden lg:inline-flex"
         aria-label={isStarred ? "Unstar" : "Star"}
       >
         <Star
@@ -167,6 +192,18 @@ export function EmailToolbar({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={onToggleStar} className="lg:hidden">
+            <Star className="mr-2 h-4 w-4" />
+            {isStarred ? "Unstar" : "Star"}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onFindInPage} className="lg:hidden">
+            <Search className="mr-2 h-4 w-4" />
+            Find in email
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onToggleReadingMode} className="lg:hidden">
+            <BookOpen className="mr-2 h-4 w-4" />
+            Mode lecture
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={onToggleFollowUp}>
             <BellPlus className="mr-2 h-4 w-4" />
             {isFollowUp ? "Remove follow-up" : "Mark as follow-up"}

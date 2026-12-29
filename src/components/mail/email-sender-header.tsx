@@ -28,12 +28,12 @@ export function EmailSenderHeader({ email }: EmailSenderHeaderProps) {
         senderName={email.from.name}
         bimi={parseBimiHeaders(email.headers || {})}
       />
-      <div className="flex-1">
-        <div className="flex flex-wrap items-baseline gap-2">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium text-[var(--color-fg)]">
             {email.from.name}
           </span>
-          <span className="text-sm text-[var(--color-muted-fg)]">
+          <span className="min-w-0 text-sm break-words text-[var(--color-muted-fg)]">
             &lt;{email.from.address}&gt;
           </span>
         </div>
@@ -57,8 +57,12 @@ export function EmailSenderHeader({ email }: EmailSenderHeaderProps) {
             </>
           )}
         </div>
+        {/* Under the sender on a phone, beside it on a wide screen. */}
+        <div className="text-sm text-[var(--color-muted-fg)] lg:hidden">
+          {formatFullDate(email.date)}
+        </div>
       </div>
-      <span className="shrink-0 text-sm text-[var(--color-muted-fg)]">
+      <span className="hidden shrink-0 text-sm text-[var(--color-muted-fg)] lg:block">
         {formatFullDate(email.date)}
       </span>
     </div>

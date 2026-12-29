@@ -184,7 +184,7 @@ export default function MailPage() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#09090B] text-[#E4E4E7]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#09090B] text-[#E4E4E7]">
       <MobileTopBar
         mobileSidebarOpen={mobileSidebarOpen}
         setMobileSidebarOpen={setMobileSidebarOpen}

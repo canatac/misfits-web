@@ -207,8 +207,8 @@ export function EmailView({ className }: EmailViewProps) {
       />
 
       <ImmersiveReadingProvider contentRef={contentRef}>
-      <ScrollArea className="flex-1">
-        <div ref={contentRef} className="mx-auto max-w-3xl p-6">
+      <ScrollArea className="min-h-0 flex-1">
+        <div ref={contentRef} className="mx-auto max-w-3xl p-4 sm:p-6">
           <EmailLabelsBar
             emailId={email.id}
             subject={email.subject}

@@ -84,10 +84,12 @@ export function ImmersiveReadingBanner({ onExit }: { onExit: () => void }) {
 export function ImmersiveReadingButton({
   onClick,
   isActive,
+  className,
   ...props
 }: {
   onClick: () => void;
   isActive: boolean;
+  className?: string;
   "data-testid"?: string;
 }) {
   return (
@@ -97,7 +99,8 @@ export function ImmersiveReadingButton({
         "p-2 rounded-lg border transition-colors",
         isActive
           ? "bg-[#C49B66]/20 border-[#C49B66]/40 text-[#C49B66]"
-          : "bg-[#1D1D20] border-[#242427] text-[#71717A] hover:text-[#C49B66] hover:border-[#C49B66]/40"
+          : "bg-[#1D1D20] border-[#242427] text-[#71717A] hover:text-[#C49B66] hover:border-[#C49B66]/40",
+        className
       )}
       aria-label="Mode lecture immersive"
       title="Mode lecture (Ctrl+Shift+R)"
@@ -156,7 +159,14 @@ export function ImmersiveReadingProvider({
   }, [isActive, contentRef, updateProgress]);
 
   return (
-    <div className={isActive ? "immersive-reading" : ""}>
+    // A flex column of bounded height: the scroll area inside takes the room
+    // left and scrolls. A plain block grew with the mail, whose end was cut.
+    <div
+      className={cn(
+        "flex min-h-0 flex-1 flex-col",
+        isActive && "immersive-reading"
+      )}
+    >
       <ImmersiveReadingBanner onExit={toggleImmersive} />
       {isActive && <ReadingProgressBar progress={0} />}
       {children}
